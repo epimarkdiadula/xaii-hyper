@@ -16,9 +16,9 @@ $stmt->execute([':e'=>$email, ':ei'=>$employeeId]);
 if ($stmt->fetch()) respond(['ok'=>false,'message'=>'Account already exists.'],409);
 
 $id = 'USR-' . uniqid();
-$stmt = $pdo->prepare('INSERT INTO users (id,name,employee_id,email,role,password_hash,created_at) VALUES (:id,:name,:ei,:email,:role,:ph,:ca)');
+$stmt = $pdo->prepare('INSERT INTO users (id,name,full_name,employee_id,email,role,password_hash,created_at) VALUES (:id,:name,:fn,:ei,:email,:role,:ph,:ca)');
 $stmt->execute([
-  ':id'=>$id, ':name'=>$name, ':ei'=>$employeeId, ':email'=>$email, ':role'=>$role,
+  ':id'=>$id, ':name'=>$name, ':fn'=>$name, ':ei'=>$employeeId, ':email'=>$email, ':role'=>$role,
   ':ph'=>password_hash($password, PASSWORD_DEFAULT), ':ca'=>date('Y-m-d H:i:s')
 ]);
 respond(['ok'=>true,'user'=>['id'=>$id,'name'=>$name,'employeeId'=>$employeeId,'email'=>$email,'role'=>$role]]);

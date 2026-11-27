@@ -206,7 +206,7 @@ function renderHeader(activePage) {
         <a href="index.html" class="sidebar-link ${activePage === "assessment" ? "active" : ""}">${icon("clipboard-list", 16)} Assessment</a>
         <a href="result.html" class="sidebar-link ${activePage === "result" ? "active" : ""}">${icon("activity", 16)} Result</a>
         <a href="records.html" class="sidebar-link ${activePage === "records" ? "active" : ""}">${icon("folder-open", 16)} Records</a>
-        <a href="login.html" class="sidebar-link">${icon("users", 16)} Logout</a>
+        <a href="#" class="sidebar-link" onclick="authSignOut(); return false;">${icon("users", 16)} Logout</a>
       </nav>
       <div class="sidebar-footer">Ospital ng Muntinlupa<br/>Clinical Decision Support</div>`;
   }
@@ -214,15 +214,15 @@ function renderHeader(activePage) {
   const host = $("#app-header");
   host.className = "topbar";
   host.innerHTML = `
-    <div style="display:flex; align-items:center; gap:1rem;">
-      <img src="logo-transparent.png" alt="OSMun" style="width:40px;height:40px;object-fit:contain;" />
-      <div>
-        <strong style="display:block;font-size:.95rem;">Ospital ng Muntinlupa</strong>
-        <span style="color:#A8C5D8; font-size:.75rem;">Hypertension Diagnostic Support</span>
+    <div class="topbar-brand">
+      <img src="logo-transparent.png" alt="OSMun" class="topbar-logo" />
+      <div class="topbar-brand-text">
+        <strong class="topbar-brand-title">Ospital ng Muntinlupa</strong>
+        <span class="topbar-brand-sub">Hypertension Diagnostic Support</span>
       </div>
     </div>
-    <div style="display:flex; align-items:center; gap:.75rem;">
-      <div class="dropdown" id="demo-dropdown" style="margin-left:0;">
+    <div class="topbar-center">
+      <div class="dropdown" id="demo-dropdown">
         <button type="button" class="btn btn-header" id="demo-toggle" aria-haspopup="true" aria-expanded="false">
           ${icon("stethoscope", 16, "text-teal")} Sample patients ${icon("chevron-down", 14, "opacity-70")}
         </button>
@@ -235,9 +235,12 @@ function renderHeader(activePage) {
         </div>
       </div>
     </div>
-    <div style="display:flex; align-items:center; gap:.75rem;">
-      <span style="color:#A8C5D8; font-size:.85rem;">Administrator</span>
-      <span style="width:32px;height:32px;border-radius:50%;background:#00D5E8;color:#031B32;display:grid;place-items:center;font-weight:700;">A</span>
+    <div class="topbar-right header-account" id="user-profile">
+      <div class="header-user-copy">
+        <strong id="user-name">Loading…</strong>
+        <span id="user-role">—</span>
+      </div>
+      <span id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:#00D5E8;color:#031B32;display:grid;place-items:center;font-weight:700;">?</span>
     </div>`;
   const dd = $("#demo-dropdown");
   const toggle = $("#demo-toggle");
@@ -265,10 +268,51 @@ function renderHeader(activePage) {
     goToPatientPage("New blank form ready");
   });
 
-
-
+  loadCurrentUserProfile();
 }
 
+
+function isHttp() {
+  return location.protocol === "http:" || location.protocol === "https:";
+}
+
+async function loadCurrentUserProfile() {
+  let user = null;
+  if (isHttp()) {
+    try {
+      const res = await fetch("api/auth_session.php", { credentials: "same-origin" });
+      const data = await res.json();
+      if (data && data.ok && data.user) {
+        user = data.user;
+      } else {
+        window.location.replace("login.html");
+        return;
+      }
+    } catch (e) {
+      /* fall through to local session */
+    }
+  }
+  if (!user) {
+    try {
+      const s = authGetSession ? authGetSession() : null;
+      if (s) user = { name: s.name, role: s.role };
+    } catch (e) { /* ignore */ }
+  }
+  if (!user) {
+    window.location.replace("login.html");
+    return;
+  }
+  window.currentUser = user;
+  const name = (user.full_name || user.name || "User").trim();
+  const role = user.role || "Staff";
+  const initial = (name.charAt(0) || "U").toUpperCase();
+  const nameEl = $("#user-name");
+  if (nameEl) nameEl.textContent = name;
+  const roleEl = $("#user-role");
+  if (roleEl) roleEl.textContent = role;
+  const avatarEl = $("#user-avatar");
+  if (avatarEl) avatarEl.textContent = initial;
+}
 
 function renderFooter() {
   const host = $("#app-footer");

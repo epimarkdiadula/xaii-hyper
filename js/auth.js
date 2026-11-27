@@ -46,7 +46,34 @@ function isHttp() {
   return location.protocol === "http:" || location.protocol === "https:";
 }
 
+function showLogoutModal() {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "logout-modal-overlay";
+    overlay.innerHTML = `
+      <div class="logout-modal" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+        <h3 id="logout-title">Sign out?</h3>
+        <p>You will be returned to the login screen.</p>
+        <div class="logout-modal-actions">
+          <button type="button" class="btn btn-outline btn-sm" data-cancel>Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" data-confirm>Sign out</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => overlay.classList.add("open"));
+    const cleanup = (result) => {
+      overlay.classList.remove("open");
+      setTimeout(() => { overlay.remove(); resolve(result); }, 200);
+    };
+    overlay.querySelector("[data-cancel]").addEventListener("click", () => cleanup(false));
+    overlay.querySelector("[data-confirm]").addEventListener("click", () => cleanup(true));
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) cleanup(false); });
+  });
+}
+
 async function authSignOut() {
+  const confirmed = await showLogoutModal();
+  if (!confirmed) return;
   if (isHttp()) {
     try { await fetch("api/auth_logout.php", { method: "POST", credentials: "same-origin" }); } catch (e) { /* ignore */ }
   }
