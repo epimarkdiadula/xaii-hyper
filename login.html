@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — OSMun-XAI</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/styles.css?v=38" />
+</head>
+<body class="futuristic-auth-page">
+  <!-- Ambient background -->
+  <div class="futuristic-bg">
+    <div class="hex-grid"></div>
+    <div class="glow-left"></div>
+    <div class="glow-right"></div>
+    <svg class="ecg-line" viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ecg-grad" x1="0%" x2="100%" y1="0%" y2="0%">
+          <stop offset="0%" stop-color="#00E5FF" stop-opacity="0"/>
+          <stop offset="25%" stop-color="#00E5FF" stop-opacity="0.7"/>
+          <stop offset="50%" stop-color="#2DD4BF" stop-opacity="0.9"/>
+          <stop offset="75%" stop-color="#00E5FF" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path class="ecg-animated" d="M0 80 L180 80 L205 80 L220 45 L235 125 L252 15 L268 140 L282 70 L296 80 L480 80 L500 80 L515 55 L528 110 L544 25 L560 132 L574 72 L588 80 L880 80 L900 80 L914 48 L930 120 L946 20 L962 135 L976 70 L990 80 L1440 80" stroke="url(#ecg-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+  </div>
+
+  <main class="futuristic-main">
+    <div class="futuristic-layout">
+      <!-- LEFT BRANDING -->
+      <section class="futuristic-brand">
+        <div class="futuristic-orbital">
+          <svg class="orbital-ring" viewBox="0 0 112 112" fill="none">
+            <circle cx="56" cy="56" r="52" stroke="url(#orbital-grad)" stroke-dasharray="18 10 6 10" stroke-linecap="round" stroke-width="2"/>
+            <defs>
+              <linearGradient id="orbital-grad" x1="0" x2="112" y1="0" y2="112">
+                <stop stop-color="#00E5FF"/>
+                <stop offset="1" stop-color="#0D9488" stop-opacity="0.2"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="futuristic-orbital-inner">
+            <img src="logo.png" alt="OSMun-XAI Logo" style="width:80px;height:80px;object-fit:contain;" />
+          </div>
+        </div>
+        <h1 class="futuristic-brand-name">OSMun<span class="xai">-XAI</span></h1>
+        <p class="futuristic-dept">Department of Emergency Medicine &amp; Clinical Informatics</p>
+        <div class="futuristic-divider"></div>
+        <p class="futuristic-tagline">Smarter Insights. Better Decisions.</p>
+        <div class="futuristic-info-pill">
+          <svg class="futuristic-info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <p>Explainable Artificial Intelligence decision engine for acute hypertension classification, risk stratification, and real-time episode triage.</p>
+        </div>
+      </section>
+
+      <!-- RIGHT CARD -->
+      <section class="futuristic-card-wrap">
+        <div class="futuristic-card">
+          <div class="futuristic-card-topline"></div>
+          <div class="futuristic-card-header">
+            <h2>Welcome Back!</h2>
+            <p>Sign in to continue to OSMun-XAI</p>
+          </div>
+
+          <div id="login-form-wrap">
+            <div id="login-message" class="futuristic-msg" hidden></div>
+            <form id="login-form" class="futuristic-form">
+              <div class="futuristic-field">
+                <span class="futuristic-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <input class="futuristic-input" id="identifier" type="text" required autocomplete="username" placeholder="Username or Staff ID" />
+              </div>
+              <div class="futuristic-field">
+                <span class="futuristic-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <input class="futuristic-input" id="password" type="password" required autocomplete="current-password" placeholder="Password" />
+                <button type="button" id="pw-toggle" class="futuristic-eye">
+                  <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <button class="futuristic-btn" type="submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Sign In</span>
+              </button>
+            </form>
+            <div class="futuristic-divider"><span>or</span></div>
+            <button class="futuristic-btn-outline" type="button" id="show-signup">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+              <span>Register New Staff Account</span>
+            </button>
+            <div class="futuristic-secure">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Secure Access</span>
+            </div>
+            <div class="futuristic-signup-prompt">
+              Need clinical credentials? <a href="#" id="request-access">Request Staff Access</a>
+            </div>
+          </div>
+
+          <div id="signup-form-wrap" hidden>
+            <div id="register-message" class="futuristic-msg" hidden></div>
+            <form id="register-form" class="futuristic-form">
+              <div class="futuristic-field">
+                <input class="futuristic-input" id="name" type="text" required placeholder="Full Name" style="padding-left:1rem;" />
+              </div>
+              <div class="futuristic-field">
+                <input class="futuristic-input" id="employeeId" type="text" required placeholder="Employee ID" style="padding-left:1rem;" />
+              </div>
+              <div class="futuristic-field">
+                <input class="futuristic-input" id="email" type="email" required placeholder="Email" style="padding-left:1rem;" />
+              </div>
+              <div class="futuristic-field">
+                <input class="futuristic-input" id="reg-password" type="password" required minlength="8" placeholder="Password (min 8 chars)" style="padding-left:1rem;" />
+              </div>
+              <div class="futuristic-field">
+                <input class="futuristic-input" id="confirm" type="password" required minlength="8" placeholder="Confirm Password" style="padding-left:1rem;" />
+              </div>
+              <button class="futuristic-btn" type="submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                <span>Create Account</span>
+              </button>
+            </form>
+            <div class="futuristic-signup-prompt" style="margin-top:.75rem;">
+              <a href="#" id="back-to-login">← Back to Sign In</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="futuristic-footer">
+    <svg class="futuristic-ecg" viewBox="0 0 60 20" fill="none"><path d="M0 10 H16 L20 3 L24 17 L28 6 L31 10 H60" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>OSMun-XAI | Ospital ng Muntinlupa</span>
+    <svg class="futuristic-ecg" viewBox="0 0 60 20" fill="none"><path d="M0 10 H29 L32 6 L36 17 L40 3 L44 10 H60" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </footer>
+
+  <script src="js/auth.js?v=11"></script>
+  <script>
+    const pw = document.getElementById('password');
+    const pwToggle = document.getElementById('pw-toggle');
+    if (pwToggle) pwToggle.addEventListener('click', () => {
+      const isPwd = pw.getAttribute('type') === 'password';
+      pw.setAttribute('type', isPwd ? 'text' : 'password');
+      const icon = pwToggle.querySelector('.eye-icon');
+      if (icon) icon.innerHTML = isPwd
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" />'
+        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />';
+    });
+
+    const loginForm = document.getElementById('login-form');
+    const loginMsg = document.getElementById('login-message');
+    loginForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const result = await authLogin(
+        document.getElementById('identifier').value,
+        document.getElementById('password').value,
+        'Administrator'
+      );
+      if (!result.ok) {
+        loginMsg.hidden = false; loginMsg.style.color = '#fca5a5'; loginMsg.textContent = result.message; return;
+      }
+      const v = await authVerify2FA('123456');
+      if (!v.ok) {
+        loginMsg.hidden = false; loginMsg.style.color = '#fca5a5'; loginMsg.textContent = v.message; return;
+      }
+      window.location.href = 'index.html';
+    });
+
+    const showSignup = document.getElementById('show-signup');
+    if (showSignup) showSignup.addEventListener('click', e => {
+      e.preventDefault();
+      document.getElementById('login-form-wrap').hidden = true;
+      document.getElementById('signup-form-wrap').hidden = false;
+    });
+    const requestAccess = document.getElementById('request-access');
+    if (requestAccess) requestAccess.addEventListener('click', e => {
+      e.preventDefault();
+      document.getElementById('login-form-wrap').hidden = true;
+      document.getElementById('signup-form-wrap').hidden = false;
+    });
+    const backToLogin = document.getElementById('back-to-login');
+    if (backToLogin) backToLogin.addEventListener('click', e => {
+      e.preventDefault();
+      document.getElementById('signup-form-wrap').hidden = true;
+      document.getElementById('login-form-wrap').hidden = false;
+    });
+
+    const regForm = document.getElementById('register-form');
+    const regMsg = document.getElementById('register-message');
+    regForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const password = document.getElementById('reg-password').value;
+      if (password !== document.getElementById('confirm').value) {
+        regMsg.hidden = false; regMsg.style.color = '#fca5a5'; regMsg.textContent = 'Passwords do not match.'; return;
+      }
+      const result = await authCreateUser({
+        name: document.getElementById('name').value,
+        employeeId: document.getElementById('employeeId').value,
+        email: document.getElementById('email').value,
+        role: 'Administrator',
+        password
+      });
+      regMsg.hidden = false;
+      if (!result.ok) { regMsg.style.color = '#fca5a5'; regMsg.textContent = result.message; return; }
+      regMsg.style.color = '#86efac'; regMsg.textContent = 'Account created. You can now sign in.';
+      document.getElementById('signup-form-wrap').hidden = true;
+      document.getElementById('login-form-wrap').hidden = false;
+    });
+  </script>
+</body>
+</html>
+

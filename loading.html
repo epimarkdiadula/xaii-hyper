@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Inference — OSMun-XAI</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; margin: 0; color: #F4FAFF; font-family: Manrope, system-ui, sans-serif;
+      background: url("background2.png") center/cover no-repeat fixed;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0;
+      background: linear-gradient(180deg, rgba(3,27,50,.55), rgba(3,27,50,.75));
+      z-index: 0;
+    }
+    .wrap { position: relative; z-index: 1; text-align: center; width: min(720px, 92vw); }
+    .brand { display: flex; align-items: center; justify-content: center; gap: .75rem; margin-bottom: 2rem; }
+    .brand img { width: 40px; height: 40px; object-fit: contain; }
+    .brand strong { font-size: 1.1rem; letter-spacing: .05em; }
+    .brand span { display: block; font-size: .7rem; color: #A8C5D8; }
+    .hud {
+      position: relative; width: 260px; height: 260px; margin: 0 auto 1rem;
+    }
+    .ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 2px solid rgba(0,213,232,.25);
+      box-shadow: 0 0 40px rgba(0,213,232,.2), inset 0 0 30px rgba(0,213,232,.1);
+    }
+    .ring::before {
+      content: ""; position: absolute; inset: 12px; border-radius: 50%;
+      border: 1px dashed rgba(0,213,232,.35);
+      animation: spin 8s linear infinite;
+    }
+    .ring::after {
+      content: ""; position: absolute; inset: 30px; border-radius: 50%;
+      border: 2px solid rgba(0,175,168,.6);
+      border-top-color: transparent;
+      animation: spin 2.5s linear infinite;
+    }
+    .pulse {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,213,232,.25) 0%, transparent 70%);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    .center-icon {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: 2.5rem; color: #00D5E8;
+      text-shadow: 0 0 16px rgba(0,213,232,.6);
+    }
+    .status {
+      font-size: 1.1rem; font-weight: 600; color: #F4FAFF;
+      min-height: 1.5rem; margin-bottom: 1rem;
+      transition: opacity .4s;
+    }
+    .progress-wrap { width: 100%; max-width: 480px; margin: 0 auto 1.5rem; }
+    .progress-label {
+      display: flex; justify-content: space-between; font-size: .8rem; color: #A8C5D8; margin-bottom: .4rem;
+    }
+    .progress-track {
+      height: 8px; border-radius: 999px; background: rgba(255,255,255,.1);
+      overflow: hidden; border: 1px solid rgba(0,213,232,.3);
+    }
+    .progress-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #00D5E8, #00AFA8);
+      box-shadow: 0 0 12px rgba(0,213,232,.5);
+      transition: width .2s linear;
+    }
+    .info-panel {
+      display: grid; gap: .5rem; max-width: 420px; margin: 0 auto;
+      background: rgba(4,39,67,.7); border: 1px solid rgba(0,213,232,.3);
+      border-radius: 12px; padding: 1rem 1.25rem; backdrop-filter: blur(12px);
+      text-align: left; font-size: .85rem;
+    }
+    .info-row { display: flex; align-items: center; justify-content: space-between; }
+    .info-row span:first-child { color: #A8C5D8; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: .5rem; }
+    .dot.active { background: #00D5E8; animation: blink 1s infinite; }
+    .dot.done { background: #00C98D; }
+    .dot.pending { background: #475569; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { transform: scale(1); opacity: .6; } 50% { transform: scale(1.15); opacity: .9; } }
+    @keyframes blink { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <img src="logo.png" alt="OSMun-XAI Logo" />
+      <div><strong>OSMun-XAI</strong><span>Hypertension Diagnostic Support</span></div>
+    </div>
+
+    <div class="hud">
+      <div class="ring"></div>
+      <div class="pulse"></div>
+      <div class="center-icon">♥</div>
+    </div>
+
+    <div class="status" id="status">Initializing AI Diagnostic Engine</div>
+
+    <div class="progress-wrap">
+      <div class="progress-label"><span>AI Analysis Progress</span><span id="pct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="fill"></div></div>
+    </div>
+
+    <div class="info-panel">
+      <div class="info-row"><span><span class="dot active" id="d1"></span>Patient Assessment</span><span>Submitted</span></div>
+      <div class="info-row"><span><span class="dot pending" id="d2"></span>Vital Signs</span><span>Processing</span></div>
+      <div class="info-row"><span><span class="dot pending" id="d3"></span>Clinical Indicators</span><span>Evaluating</span></div>
+      <div class="info-row"><span><span class="dot pending" id="d4"></span>AI Inference</span><span>Running</span></div>
+      <div class="info-row"><span><span class="dot pending" id="d5"></span>Result Generation</span><span>Pending</span></div>
+    </div>
+  </div>
+
+  <script>
+    const messages = [
+      "Initializing AI Diagnostic Engine",
+      "Analyzing Patient Assessment Data",
+      "Evaluating Blood Pressure Indicators",
+      "Processing Hypertensive Episode Risk",
+      "Preparing Explainable AI Results",
+      "Analysis Complete"
+    ];
+    const dots = ["d1","d2","d3","d4","d5"];
+    let sec = 5;
+    const status = document.getElementById("status");
+    const fill = document.getElementById("fill");
+    const pct = document.getElementById("pct");
+
+    function tick() {
+      status.textContent = messages[5 - sec];
+      const progress = ((5 - sec) / 5) * 100;
+      fill.style.width = progress + "%";
+      pct.textContent = Math.round(progress) + "%";
+
+      // update dots
+      dots.forEach((id, idx) => {
+        const el = document.getElementById(id);
+        el.className = "dot " + (idx < (5 - sec) ? "done" : (idx === (5 - sec) ? "active" : "pending"));
+      });
+
+      if (sec <= 0) {
+        status.textContent = messages[5];
+        fill.style.width = "100%";
+        pct.textContent = "100%";
+        dots.forEach(id => document.getElementById(id).className = "dot done");
+        clearInterval(timer);
+        setTimeout(() => { window.location.href = "result.html"; }, 600);
+        return;
+      }
+      sec--;
+    }
+
+    tick();
+    const timer = setInterval(tick, 1000);
+  </script>
+</body>
+</html>
+
+
+
