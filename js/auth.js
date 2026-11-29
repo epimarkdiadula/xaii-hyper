@@ -89,7 +89,11 @@ async function authLogin(identifier, password) {
   if (error) return { ok: false, message: error.message };
 
   const profile = await fetchProfile(data.user.id);
-  if (!profile) return { ok: false, message: "Profile not found." };
+  if (!profile) {
+    // Try to get the raw error for diagnostics
+    const { error: qErr } = await client.from("profiles").select("*").eq("id", data.user.id).single();
+    return { ok: false, message: "Profile not found: " + (qErr ? qErr.message : "no row") };
+  }
   // Cache for synchronous guards
   authSetSession(profile);
   return { ok: true, user: profile };
