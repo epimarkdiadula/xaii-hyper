@@ -211,7 +211,7 @@ function renderHeader(activePage) {
       <div class="sidebar-divider"></div>
       <p class="sidebar-section">System Management</p>
       <a href="users.html" class="sidebar-link ${activePage === "users" ? "active" : ""}">${icon("users", 16)} <span class="sidebar-link-label">User Management</span> <span class="badge tone-caution admin-badge">ADMIN</span></a>
-      <a href="activity-logs.html" class="sidebar-link ${activePage === "logs" ? "active" : ""}">${icon("clipboard-list", 16)} <span class="sidebar-link-label">Activity Logs</span></a>
+      <a href="activity-logs.html" class="sidebar-link ${activePage === "logs" ? "active" : ""}">${icon("clipboard-list", 16)} <span class="sidebar-link-label">Activity Logs</span> <span class="badge tone-caution admin-badge">ADMIN</span></a>
       <a href="settings.html" class="sidebar-link ${activePage === "settings" ? "active" : ""}">${icon("settings", 16)} Settings</a>
         <a href="#" class="sidebar-link" onclick="authSignOut(); return false;">${icon("users", 16)} Logout</a>
       </nav>

@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/config.php';
-$admin = require_admin();
+$u = require_auth();
+$isAdmin = (($u['role'] ?? '') === 'Administrator');
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
@@ -36,6 +37,7 @@ if ($method === 'GET') {
 }
 
 if ($method === 'POST') {
+    if (!$isAdmin) respond(['ok' => false, 'message' => 'Administrator access required.'], 403);
     $d = json_input();
     $name = trim($d['name'] ?? '');
     $employeeId = trim($d['employeeId'] ?? '');
@@ -57,11 +59,12 @@ if ($method === 'POST') {
         ':role' => $role, ':status' => $status, ':ph' => password_hash($password, PASSWORD_DEFAULT),
         ':ca' => date('Y-m-d H:i:s'),
     ]);
-    log_activity($pdo, $admin['id'], $admin['name'] ?? $admin['full_name'] ?? 'Administrator', "Created user account: $name ($email)", 'user_management');
+    log_activity($pdo, $u['id'], $u['name'] ?? $u['full_name'] ?? 'User', "Created user account: $name ($email)", 'user_management');
     respond(['ok' => true, 'user' => ['id' => $id, 'name' => $name, 'employeeId' => $employeeId, 'email' => $email, 'role' => $role, 'status' => $status]]);
 }
 
 if ($method === 'PUT') {
+    if (!$isAdmin) respond(['ok' => false, 'message' => 'Administrator access required.'], 403);
     $d = json_input();
     $id = trim($d['id'] ?? '');
     if (!$id) respond(['ok' => false, 'message' => 'Missing user id.'], 400);
@@ -105,15 +108,16 @@ if ($method === 'PUT') {
     $sql = 'UPDATE users SET ' . implode(', ', $fields) . ' WHERE id = :id';
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
-    log_activity($pdo, $admin['id'], $admin['name'] ?? $admin['full_name'] ?? 'Administrator', "Updated user account: $id", 'user_management');
+    log_activity($pdo, $u['id'], $u['name'] ?? $u['full_name'] ?? 'User', "Updated user account: $id", 'user_management');
     respond(['ok' => true]);
 }
 
 if ($method === 'DELETE') {
+    if (!$isAdmin) respond(['ok' => false, 'message' => 'Administrator access required.'], 403);
     $d = json_input();
     $id = trim($d['id'] ?? '');
     if (!$id) respond(['ok' => false, 'message' => 'Missing user id.'], 400);
-    if ($id === ($admin['id'] ?? '')) respond(['ok' => false, 'message' => 'You cannot delete your own account.'], 400);
+    if ($id === ($u['id'] ?? '')) respond(['ok' => false, 'message' => 'You cannot delete your own account.'], 400);
     $stmt = $pdo->prepare('SELECT role FROM users WHERE id = :id');
     $stmt->execute([':id' => $id]);
     $target = $stmt->fetch();
@@ -124,7 +128,7 @@ if ($method === 'DELETE') {
     }
     $stmt = $pdo->prepare('DELETE FROM users WHERE id = :id');
     $stmt->execute([':id' => $id]);
-    log_activity($pdo, $admin['id'], $admin['name'] ?? $admin['full_name'] ?? 'Administrator', "Deleted user account: $id", 'user_management');
+    log_activity($pdo, $u['id'], $u['name'] ?? $u['full_name'] ?? 'User', "Deleted user account: $id", 'user_management');
     respond(['ok' => true]);
 }
 
