@@ -10,8 +10,8 @@
                        move between pages in the same tab)
    ===================================================================== */
 
-const RECORDS_KEY = "osmun-xai-records-v1";
-const INPUT_KEY = "osmun-xai-current-input-v1";
+const RECORDS_KEY = "MediGuide-XAI-records-v1";
+const INPUT_KEY = "MediGuide-XAI-current-input-v1";
 
 function pad(n) {
   return String(n).padStart(2, "0");

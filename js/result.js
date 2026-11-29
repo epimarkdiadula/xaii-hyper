@@ -402,7 +402,7 @@ function reportBodyHtml() {
   return `
     <div class="hdr">
       <div>
-        <h1 style="font-size:18px;font-weight:800">Ospital ng Muntinlupa</h1>
+        <h1 style="font-size:18px;font-weight:800">MediGuide-XAI</h1>
         <div class="small">Civic Center, Brgy. Tunasan, Muntinlupa City · Department of Internal Medicine / Emergency</div>
         <div style="margin-top:6px;font-weight:700">Hypertensive Episode Diagnostic Support — Assessment Sheet</div>
       </div>
@@ -522,7 +522,7 @@ function reportBodyHtml() {
 function buildReportPage() {
   const i = state.input;
   return `<!doctype html><html><head><meta charset="utf-8">
-    <title>OSMun Clinical Diagnostic Summary — ${esc(i.patientId)}</title>
+    <title>MediGuide Clinical Diagnostic Summary — ${esc(i.patientId)}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
     <style>${PRINT_CSS}</style></head><body>${reportBodyHtml()}</body></html>`;
 }
@@ -559,7 +559,7 @@ function initResultPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `OSMun-HTN-Report-${state.input.patientId || "encounter"}.html`;
+    link.download = `MediGuide-HTN-Report-${state.input.patientId || "encounter"}.html`;
     link.click();
     URL.revokeObjectURL(url);
     toast("Report exported", { type: "success" });

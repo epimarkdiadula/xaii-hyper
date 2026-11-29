@@ -15,7 +15,7 @@ sys.path.insert(0, SRC_DIR)
 
 from preprocess import FEATURES, NUMERIC_FEATURES, CATEGORICAL_FEATURES
 
-app = FastAPI(title="OSMun-XAI ML Service", version="1.0.0")
+app = FastAPI(title="MediGuide-XAI ML Service", version="1.0.0")
 
 MODEL = None
 PREPROCESSOR = None

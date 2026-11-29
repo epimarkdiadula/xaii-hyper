@@ -200,8 +200,8 @@ function renderHeader(activePage) {
     sidebarHost.className = "sidebar";
     sidebarHost.innerHTML = `
       <div class="sidebar-brand">
-        <img src="logo-transparent.png" alt="OSMun-XAI Logo" />
-        <div><strong>OSMun<span class="xai">-XAI</span></strong><span>Smarter Insights. Better Decision.</span></div>
+        <img src="logo-transparent.png" alt="MediGuide-XAI Logo" />
+        <div><strong>MediGuide<span class="xai">-XAI</span></strong><span>Smarter Insights. Better Decision.</span></div>
       </div>
       <nav class="sidebar-nav">
         <a href="dashboard.html" class="sidebar-link ${activePage === "dashboard" ? "active" : ""}">${icon("gauge", 16)} Dashboard</a>
@@ -210,21 +210,21 @@ function renderHeader(activePage) {
         <a href="records.html" class="sidebar-link ${activePage === "records" ? "active" : ""}">${icon("folder-open", 16)} Records</a>
       <div class="sidebar-divider"></div>
       <p class="sidebar-section">System Management</p>
-      <a href="users.html" class="sidebar-link ${activePage === "users" ? "active" : ""}">${icon("users", 16)} User Management <span class="badge tone-caution admin-badge">ADMIN</span></a>
-      <a href="activity-logs.html" class="sidebar-link ${activePage === "logs" ? "active" : ""}">${icon("clipboard-list", 16)} Activity Logs <span class="badge tone-caution admin-badge">ADMIN</span></a>
+      <a href="users.html" class="sidebar-link ${activePage === "users" ? "active" : ""}">${icon("users", 16)} <span class="sidebar-link-label">User Management</span> <span class="badge tone-caution admin-badge">ADMIN</span></a>
+      <a href="activity-logs.html" class="sidebar-link ${activePage === "logs" ? "active" : ""}">${icon("clipboard-list", 16)} <span class="sidebar-link-label">Activity Logs</span> <span class="badge tone-caution admin-badge">ADMIN</span></a>
       <a href="settings.html" class="sidebar-link ${activePage === "settings" ? "active" : ""}">${icon("settings", 16)} Settings</a>
         <a href="#" class="sidebar-link" onclick="authSignOut(); return false;">${icon("users", 16)} Logout</a>
       </nav>
-      <div class="sidebar-footer">Ospital ng Muntinlupa<br/>Clinical Decision Support</div>`;
+      <div class="sidebar-footer">MediGuide-XAI<br/>Clinical Decision Support</div>`;
   }
 
   const host = $("#app-header");
   host.className = "topbar";
   host.innerHTML = `
     <div class="topbar-brand">
-      <img src="logo-transparent.png" alt="OSMun" class="topbar-logo" />
+      <img src="logo-transparent.png" alt="MediGuide-XAI" class="topbar-logo" />
       <div class="topbar-brand-text">
-        <strong class="topbar-brand-title">Ospital ng Muntinlupa</strong>
+        <strong class="topbar-brand-title">MediGuide-XAI</strong>
         <span class="topbar-brand-sub">Hypertension Diagnostic Support</span>
       </div>
     </div>
@@ -326,7 +326,7 @@ function renderFooter() {
   host.className = "app-footer";
   host.innerHTML = `
     <div class="footer-inner">
-      <p>Ospital ng Muntinlupa · Explainable AI Diagnostic Support System for Hypertensive Episode Detection —
+      <p>MediGuide-XAI · Explainable AI Diagnostic Support System for Hypertensive Episode Detection —
       clinical decision support only; not a substitute for physician judgement.</p>
       <p class="mono">PLMun CITCS · BSIT Capstone 2026 · Balonzo · Diadula · Naranjo</p>
     </div>`;

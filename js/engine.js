@@ -11,7 +11,7 @@
 const INTERCEPT = -2.6;
 
 const MODEL_INFO = {
-  name: "OSMun-XAI HTN",
+  name: "MediGuide-XAI HTN",
   version: "v1.3.0",
   algorithm: "Gradient-boosted classifier with rule-guided calibration layer (ACC/AHA thresholds)",
   explainer: "SHAP (TreeExplainer) — additive log-odds attributions",

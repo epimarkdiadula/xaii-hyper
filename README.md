@@ -1,4 +1,4 @@
-# OSMun Heart Guard — plain HTML / CSS / JavaScript version
+# MediGuide-XAI — plain HTML / CSS / JavaScript version
 
 This is the same app as the original React project, rewritten with **only HTML, CSS and JavaScript**.
 No Node.js, no `npm install`, no build step.
@@ -45,7 +45,7 @@ js/               (the order they are loaded in the HTML matters)
 
 - Assessments you click **Save assessment** on are stored in your browser (`localStorage`), so they
   stay after you close the tab. To wipe them: open DevTools → Application → Local Storage → delete
-  `osmun-xai-records-v1`.
+  `MediGuide-XAI-records-v1`.
 - The patient currently open in the form is kept while you move between pages in the same tab
   (`sessionStorage`).
 - Charts are drawn with plain HTML/SVG, so there is no chart library to install.

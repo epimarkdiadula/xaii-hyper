@@ -4,9 +4,9 @@
    Production authentication should use a server-side backend + database.
    ===================================================================== */
 
-const AUTH_USERS_KEY = "osmun-xai-users-v1";
-const AUTH_SESSION_KEY = "osmun-xai-session-v1";
-const AUTH_2FA_KEY = "osmun-xai-2fa-v1";
+const AUTH_USERS_KEY = "MediGuide-XAI-users-v1";
+const AUTH_SESSION_KEY = "MediGuide-XAI-session-v1";
+const AUTH_2FA_KEY = "MediGuide-XAI-2fa-v1";
 
 function authLoadUsers() {
   try {
