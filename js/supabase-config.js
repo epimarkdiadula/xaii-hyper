@@ -3,10 +3,19 @@
 // 2. Go to Project Settings -> API
 // 3. Replace the values below with your project URL and anon (public) key.
 
-window.SUPABASE_URL = "sb_publishable_cU1yxAGMeX3y9n0jxl5PRg_rsuXnR74";
-window.SUPABASE_ANON_KEY = "sb_secret_jV9EWQu7bJIVwPS87mlC0g_p9Ofqb9w";
+// IMPORTANT: Use only the publishable (anon) key in the browser.
+// Do NOT put the secret key in frontend code.
+window.SUPABASE_URL = "https://xlhfntcmuhemuimzbdat.supabase.co";
+window.SUPABASE_ANON_KEY = "sb_publishable_cU1yxAGMeX3y9n0jxl5PRg_rsuXnR74";
 
-// Load the Supabase client from CDN before this file:
-// <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-// Then initialize:
-// window.supabaseClient = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+// Initialize the Supabase client if the CDN library is available.
+if (typeof supabase !== "undefined" && supabase.createClient) {
+  window.supabaseClient = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+} else {
+  // Fallback: load the client lazily when the library becomes available.
+  window.addEventListener("load", () => {
+    if (typeof supabase !== "undefined" && supabase.createClient && !window.supabaseClient) {
+      window.supabaseClient = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    }
+  });
+}

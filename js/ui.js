@@ -285,25 +285,44 @@ function isHttp() {
 
 async function loadCurrentUserProfile() {
   let user = null;
-  if (isHttp()) {
+  const client = window.supabaseClient;
+  if (client) {
     try {
-      const res = await fetch("api/auth_session.php", { credentials: "same-origin" });
-      const data = await res.json();
-      if (data && data.ok && data.user) {
-        user = data.user;
+      const { data: { session } } = await client.auth.getSession();
+      if (session && session.user) {
+        const { data: profile } = await client.from("profiles").select("*").eq("id", session.user.id).single();
+        if (profile) {
+          user = {
+            id: profile.id,
+            name: profile.full_name || profile.name,
+            full_name: profile.full_name || profile.name,
+            employee_id: profile.employee_id,
+            email: profile.email,
+            role: profile.role,
+            status: profile.status,
+          };
+          authSetSession(user);
+        } else {
+          user = {
+            id: session.user.id,
+            name: session.user.email,
+            full_name: session.user.email,
+            email: session.user.email,
+            role: "Staff",
+          };
+          authSetSession(user);
+        }
       } else {
         window.location.replace("login.html");
         return;
       }
     } catch (e) {
-      /* fall through to local session */
+      /* fall through to cached session */
     }
   }
   if (!user) {
-    try {
-      const s = authGetSession ? authGetSession() : null;
-      if (s) user = { name: s.name, role: s.role };
-    } catch (e) { /* ignore */ }
+    const s = authGetSession ? authGetSession() : null;
+    if (s) user = { id: s.id, name: s.name, full_name: s.name, role: s.role, email: s.email };
   }
   if (!user) {
     window.location.replace("login.html");

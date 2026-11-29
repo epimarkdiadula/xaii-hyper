@@ -1,13 +1,31 @@
 initPage("users");
 
+async function sb() {
+  if (window.supabaseClient) return window.supabaseClient;
+  let tries = 0;
+  while (!window.supabaseClient && tries < 50) {
+    await new Promise((r) => setTimeout(r, 50));
+    tries++;
+  }
+  return window.supabaseClient;
+}
+
+function isAdmin() {
+  return !!(window.currentUser && window.currentUser.role === "Administrator");
+}
+
 async function ensureAuth() {
   let user = window.currentUser;
   if (!user) {
-    try {
-      const res = await fetch("api/auth_session.php", { credentials: "same-origin" });
-      const data = await res.json();
-      if (data && data.ok && data.user) user = data.user;
-    } catch (e) { /* ignore */ }
+    const client = await sb();
+    if (client) {
+      const { data: { session } } = await client.auth.getSession();
+      if (session && session.user) {
+        const { data: profile } = await client.from("profiles").select("*").eq("id", session.user.id).single();
+        user = profile ? { id: profile.id, name: profile.full_name || profile.name, full_name: profile.full_name || profile.name, employee_id: profile.employee_id, email: profile.email, role: profile.role, status: profile.status } : null;
+        if (user) authSetSession(user);
+      }
+    }
   }
   if (!user) {
     window.location.replace("login.html");
@@ -21,16 +39,27 @@ let usersCache = [];
 let editingId = null;
 
 async function loadUsers() {
-  const q = encodeURIComponent($("#user-search").value.trim());
-  const role = encodeURIComponent($("#user-role-filter").value);
-  const status = encodeURIComponent($("#user-status-filter").value);
-  try {
-    const res = await fetch(`api/users.php?q=${q}&role=${role}&status=${status}`, { credentials: "same-origin" });
-    const data = await res.json();
-    if (!data.ok) { toast(data.message || "Failed to load users.", { type: "crisis" }); return; }
-    usersCache = data.users || [];
-    renderUsers();
-  } catch (e) { toast("Could not reach server.", { type: "crisis" }); }
+  const client = await sb();
+  if (!client) { toast("Supabase client not loaded.", { type: "crisis" }); return; }
+  const q = $("#user-search").value.trim().toLowerCase();
+  const role = $("#user-role-filter").value;
+  const status = $("#user-status-filter").value;
+  const { data, error } = await client.from("profiles").select("*").order("created_at", { ascending: false });
+  if (error) { toast(error.message || "Failed to load users.", { type: "crisis" }); return; }
+  usersCache = (data || []).map((u) => ({
+    id: u.id,
+    name: u.name,
+    fullName: u.full_name || u.name,
+    employeeId: u.employee_id,
+    email: u.email,
+    role: u.role,
+    status: u.status,
+    createdAt: u.created_at,
+  }));
+  if (q) usersCache = usersCache.filter((u) => (u.fullName + " " + u.email + " " + u.employeeId).toLowerCase().includes(q));
+  if (role) usersCache = usersCache.filter((u) => u.role === role);
+  if (status) usersCache = usersCache.filter((u) => u.status === status);
+  renderUsers();
 }
 
 function renderUsers() {
@@ -45,14 +74,15 @@ function renderUsers() {
       <td><span class="badge ${u.status === "active" ? "tone-safe" : "tone-crisis"}">${esc(u.status)}</span></td>
       <td class="mono xs">${esc(formatDate(u.createdAt))}</td>
       <td>
-        <button class="btn btn-ghost btn-sm" data-edit="${esc(u.id)}">Edit</button>
+        ${isAdmin() ? `<button class="btn btn-ghost btn-sm" data-edit="${esc(u.id)}">Edit</button>
         <button class="btn btn-ghost btn-sm" data-toggle="${esc(u.id)}">${u.status === "active" ? "Deactivate" : "Activate"}</button>
-        <button class="btn btn-ghost btn-sm" data-delete="${esc(u.id)}">Delete</button>
+        <button class="btn btn-ghost btn-sm" data-delete="${esc(u.id)}">Delete</button>` : "—"}
       </td>
     </tr>`).join("");
 }
 
 function openUserModal(user) {
+  if (!isAdmin()) { toast("Administrator access required.", { type: "caution" }); return; }
   editingId = user ? user.id : null;
   $("#user-modal-title").textContent = user ? "Edit User" : "Add User";
   $("#um-name").value = user ? (user.fullName || user.name) : "";
@@ -65,55 +95,58 @@ function openUserModal(user) {
 }
 
 async function saveUser() {
+  if (!isAdmin()) { toast("Administrator access required.", { type: "caution" }); return; }
+  const client = await sb();
+  if (!client) { toast("Supabase client not loaded.", { type: "crisis" }); return; }
   const payload = {
     name: $("#um-name").value.trim(),
-    employeeId: $("#um-employee").value.trim(),
+    full_name: $("#um-name").value.trim(),
+    employee_id: $("#um-employee").value.trim(),
     email: $("#um-email").value.trim(),
     role: $("#um-role").value,
     status: $("#um-status").value,
   };
   const pw = $("#um-password").value;
-  if (pw) payload.password = pw;
   try {
-    let res;
     if (editingId) {
-      payload.id = editingId;
-      res = await fetch("api/users.php", { method: "PUT", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify(payload) });
+      const { error } = await client.from("profiles").update(payload).eq("id", editingId);
+      if (error) { toast(error.message || "Update failed.", { type: "crisis" }); return; }
     } else {
       if (!pw || pw.length < 8) { toast("Password min 8 chars.", { type: "caution" }); return; }
-      payload.password = pw;
-      res = await fetch("api/users.php", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify(payload) });
+      const res = await authCreateUser({ name: payload.name, employeeId: payload.employee_id, email: payload.email, role: payload.role, password: pw });
+      if (!res.ok) { toast(res.message || "Create failed.", { type: "crisis" }); return; }
+      // Update status/role if needed
+      if (res.user && res.user.id) {
+        await client.from("profiles").update({ role: payload.role, status: payload.status }).eq("id", res.user.id);
+      }
     }
-    const data = await res.json();
-    if (!data.ok) { toast(data.message || "Save failed.", { type: "crisis" }); return; }
     toast("User saved.", { type: "success" });
     $("#user-modal").close();
     loadUsers();
-  } catch (e) { toast("Could not reach server.", { type: "crisis" }); }
+  } catch (e) { toast("Could not reach Supabase.", { type: "crisis" }); }
 }
 
 async function toggleUser(id) {
+  if (!isAdmin()) { toast("Administrator access required.", { type: "caution" }); return; }
+  const client = await sb();
   const u = usersCache.find((x) => x.id === id);
-  if (!u) return;
+  if (!u || !client) return;
   const newStatus = u.status === "active" ? "inactive" : "active";
-  try {
-    const res = await fetch("api/users.php", { method: "PUT", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ id, status: newStatus }) });
-    const data = await res.json();
-    if (!data.ok) { toast(data.message || "Update failed.", { type: "crisis" }); return; }
-    toast(`User ${newStatus}.`, { type: "success" });
-    loadUsers();
-  } catch (e) { toast("Could not reach server.", { type: "crisis" }); }
+  const { error } = await client.from("profiles").update({ status: newStatus }).eq("id", id);
+  if (error) { toast(error.message || "Update failed.", { type: "crisis" }); return; }
+  toast(`User ${newStatus}.`, { type: "success" });
+  loadUsers();
 }
 
 async function deleteUser(id) {
-  if (!confirm("Delete this user account?")) return;
-  try {
-    const res = await fetch("api/users.php", { method: "DELETE", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ id }) });
-    const data = await res.json();
-    if (!data.ok) { toast(data.message || "Delete failed.", { type: "crisis" }); return; }
-    toast("User deleted.", { type: "success" });
-    loadUsers();
-  } catch (e) { toast("Could not reach server.", { type: "crisis" }); }
+  if (!isAdmin()) { toast("Administrator access required.", { type: "caution" }); return; }
+  if (!confirm("Delete this user profile? The auth account may remain in Supabase Auth.")) return;
+  const client = await sb();
+  if (!client) return;
+  const { error } = await client.from("profiles").delete().eq("id", id);
+  if (error) { toast(error.message || "Delete failed.", { type: "crisis" }); return; }
+  toast("User profile deleted.", { type: "success" });
+  loadUsers();
 }
 
 $("#btn-add-user").addEventListener("click", () => openUserModal(null));
@@ -130,12 +163,20 @@ $("#users-tbody").addEventListener("click", (e) => {
 });
 
 ["user-search", "user-role-filter", "user-status-filter"].forEach((id) => {
-  $("#" + id).addEventListener("input", () => loadUsers());
-  $("#" + id).addEventListener("change", () => loadUsers());
+  const el = $("#" + id);
+  if (el) {
+    el.addEventListener("input", () => loadUsers());
+    el.addEventListener("change", () => loadUsers());
+  }
 });
 
 (async () => {
   const ok = await ensureAuth();
   if (!ok) return;
+  // Hide management controls for non-admins
+  if (!isAdmin()) {
+    const btn = $("#btn-add-user");
+    if (btn) btn.style.display = "none";
+  }
   loadUsers();
 })();

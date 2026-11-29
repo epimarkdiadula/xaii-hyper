@@ -117,35 +117,58 @@ function isHttp() {
   return location.protocol === "http:" || location.protocol === "https:";
 }
 
+async function sb() {
+  if (window.supabaseClient) return window.supabaseClient;
+  let tries = 0;
+  while (!window.supabaseClient && tries < 50) {
+    await new Promise((r) => setTimeout(r, 50));
+    tries++;
+  }
+  return window.supabaseClient;
+}
+
 async function syncRecordsFromServer() {
-  if (!isHttp()) return;
+  const client = await sb();
+  if (!client) return;
   try {
-    const res = await fetch("api/assessments.php");
-    const data = await res.json();
-    if (data && data.ok && Array.isArray(data.records)) {
-      state.records = data.records;
-      try { localStorage.setItem(RECORDS_KEY, JSON.stringify(state.records.filter((r) => r.source === "user"))); } catch (e) { /* ignore */ }
-      if (typeof window.refreshRecordsView === "function") window.refreshRecordsView();
-      if (typeof window.refreshDashboardView === "function") window.refreshDashboardView();
-    }
+    const { data, error } = await client.from("assessments").select("*").order("saved_at", { ascending: false });
+    if (error || !Array.isArray(data)) return;
+    const out = data.map((r) => ({
+      id: r.id,
+      source: "user",
+      savedAt: r.saved_at,
+      clinician: r.clinician,
+      classification: r.classification,
+      riskScore: Number(r.risk_score || 0),
+      confidence: Number(r.confidence || 0),
+      triage: r.triage,
+      input: r.input_json || {},
+    }));
+    state.records = out;
+    try { localStorage.setItem(RECORDS_KEY, JSON.stringify(state.records.filter((r) => r.source === "user"))); } catch (e) { /* ignore */ }
+    if (typeof window.refreshRecordsView === "function") window.refreshRecordsView();
+    if (typeof window.refreshDashboardView === "function") window.refreshDashboardView();
   } catch (e) { /* backend not available; keep local data */ }
 }
 
 async function pushAssessmentToServer(record, input) {
-  if (!isHttp()) return;
+  const client = await sb();
+  if (!client) return;
   try {
-    await fetch("api/assessments.php", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        id: record.id,
-        clinician: record.clinician,
-        classification: record.classification,
-        riskScore: record.riskScore,
-        confidence: record.confidence,
-        triage: record.triage,
-        input: input,
-      }),
+    await client.from("assessments").upsert({
+      id: record.id,
+      patient_id: input.patientId || null,
+      full_name: input.fullName || null,
+      age: input.age || null,
+      sex: input.sex || null,
+      encounter_at: input.encounterAt || null,
+      clinician: record.clinician,
+      classification: record.classification,
+      risk_score: record.riskScore,
+      confidence: record.confidence,
+      triage: record.triage,
+      input_json: input,
+      saved_at: record.savedAt || new Date().toISOString(),
     });
   } catch (e) { /* ignore */ }
 }
