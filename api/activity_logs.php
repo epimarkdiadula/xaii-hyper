@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/config.php';
-$admin = require_admin();
+$u = require_auth();
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
@@ -40,8 +40,8 @@ if ($method === 'POST') {
     $d = json_input();
     $activity = trim($d['activity'] ?? '');
     if (!$activity) respond(['ok' => false, 'message' => 'Missing activity.'], 400);
-    $userId = $d['userId'] ?? ($admin['id'] ?? null);
-    $userName = $d['userName'] ?? ($admin['name'] ?? $admin['full_name'] ?? 'Administrator');
+    $userId = $d['userId'] ?? ($u['id'] ?? null);
+    $userName = $d['userName'] ?? ($u['name'] ?? $u['full_name'] ?? 'User');
     $type = trim($d['type'] ?? 'system');
     $status = trim($d['status'] ?? 'success');
     log_activity($pdo, $userId, $userName, $activity, $type, $status);

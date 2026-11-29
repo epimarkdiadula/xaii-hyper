@@ -1,0 +1,24 @@
+{
+  "name": "xaii-hyper",
+  "version": "1.0.0",
+  "description": "This is the same app as the original React project, rewritten with **only HTML, CSS and JavaScript**.\r No Node.js, no `npm install`, no build step.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/epimarkdiadula/xaii-hyper.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/epimarkdiadula/xaii-hyper/issues"
+  },
+  "homepage": "https://github.com/epimarkdiadula/xaii-hyper#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2"
+  }
+}

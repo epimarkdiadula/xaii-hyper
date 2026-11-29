@@ -1,6 +1,6 @@
 initPage("logs");
 
-async function ensureAdmin() {
+async function ensureAuth() {
   let user = window.currentUser;
   if (!user) {
     try {
@@ -9,8 +9,8 @@ async function ensureAdmin() {
       if (data && data.ok && data.user) user = data.user;
     } catch (e) { /* ignore */ }
   }
-  if (!user || user.role !== "Administrator") {
-    window.location.replace("dashboard.html");
+  if (!user) {
+    window.location.replace("login.html");
     return false;
   }
   window.currentUser = user;
@@ -51,7 +51,7 @@ function renderLogs(logs) {
 });
 
 (async () => {
-  const ok = await ensureAdmin();
+  const ok = await ensureAuth();
   if (!ok) return;
   loadLogs();
 })();
