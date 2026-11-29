@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>User Management — OSMun XAI</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css?v=42" />
+    <script src="js/auth.js?v=12"></script>
+    <script>requireAuth();</script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="app-sidebar"></aside>
+      <div>
+        <div id="app-header"></div>
+        <main>
+          <div class="container">
+            <div class="page-title page-title-split">
+              <div>
+                <h1>User Management</h1>
+                <p class="muted">Manage registered system users and account access.</p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btn-add-user">Add User</button>
+              </div>
+            </div>
+
+            <section class="card">
+              <header class="card-head-col">
+                <h3 class="card-title-lg">Registered Users</h3>
+                <p class="muted small">Search and filter system accounts.</p>
+              </header>
+              <div class="toolbar">
+                <input class="input" id="user-search" placeholder="Search name, email, or employee ID" />
+                <select class="input" id="user-role-filter">
+                  <option value="">All roles</option>
+                  <option value="Administrator">Administrator</option>
+                  <option value="Staff">Staff</option>
+                  <option value="Physician">Physician</option>
+                  <option value="Nurse">Nurse</option>
+                </select>
+                <select class="input" id="user-status-filter">
+                  <option value="">All statuses</option>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Name</th><th>Employee ID</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody id="users-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div id="app-footer"></div>
+
+    <!-- Add/Edit User Modal -->
+    <dialog id="user-modal" class="report-dialog">
+      <div class="report-head">
+        <div><h2 id="user-modal-title">Add User</h2><p class="muted small">System account details</p></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="user-modal-close">Close</button>
+      </div>
+      <div class="form-grid">
+        <label>Full Name<input class="input" id="um-name" /></label>
+        <label>Employee ID<input class="input" id="um-employee" /></label>
+        <label>Email<input class="input" id="um-email" type="email" /></label>
+        <label>Role
+          <select class="input" id="um-role">
+            <option>Administrator</option>
+            <option>Staff</option>
+            <option>Physician</option>
+            <option>Nurse</option>
+          </select>
+        </label>
+        <label>Status
+          <select class="input" id="um-status">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </label>
+        <label>Password<input class="input" id="um-password" type="password" placeholder="Min 8 chars (leave blank when editing)" /></label>
+      </div>
+      <div class="btn-row" style="margin-top:1rem;">
+        <button class="btn btn-primary" id="user-modal-save">Save</button>
+      </div>
+    </dialog>
+
+    <script src="js/engine.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/ui.js?v=13"></script>
+    <script src="js/users.js"></script>
+  </body>
+</html>

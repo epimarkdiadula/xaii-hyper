@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/config.php';
+require_auth();
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -47,6 +48,8 @@ if ($method === 'POST') {
         ':input_json' => json_encode($input),
         ':saved_at' => date('Y-m-d H:i:s'),
     ]);
+    $u = current_user();
+    if ($u) log_activity($pdo, $u['id'] ?? null, $u['name'] ?? $u['full_name'] ?? 'User', 'Submitted patient assessment', 'assessment');
     respond(['ok' => true, 'id' => $id]);
 }
 

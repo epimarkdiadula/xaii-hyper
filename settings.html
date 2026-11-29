@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Settings — OSMun XAI</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css?v=42" />
+    <script src="js/auth.js?v=12"></script>
+    <script>requireAuth();</script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="app-sidebar"></aside>
+      <div>
+        <div id="app-header"></div>
+        <main>
+          <div class="container">
+            <div class="page-title">
+              <h1>Settings</h1>
+              <p class="muted">System configuration and administrator preferences.</p>
+            </div>
+
+            <div class="grid-settings">
+              <section class="card">
+                <header class="card-head-col"><h3 class="card-title-lg">Administrator Profile</h3></header>
+                <div class="form-grid">
+                  <label>Full Name<input class="input" id="set-name" readonly /></label>
+                  <label>Email<input class="input" id="set-email" readonly /></label>
+                  <label>Role<input class="input" id="set-role" readonly /></label>
+                </div>
+              </section>
+
+              <section class="card">
+                <header class="card-head-col"><h3 class="card-title-lg">Change Password</h3></header>
+                <div class="form-grid">
+                  <label>Current Password<input class="input" id="cp-current" type="password" /></label>
+                  <label>New Password<input class="input" id="cp-new" type="password" /></label>
+                  <label>Confirm Password<input class="input" id="cp-confirm" type="password" /></label>
+                </div>
+                <div class="btn-row" style="padding:1rem 1.5rem;">
+                  <button class="btn btn-primary" id="cp-save">Update Password</button>
+                </div>
+              </section>
+
+              <section class="card">
+                <header class="card-head-col"><h3 class="card-title-lg">Hospital Information</h3></header>
+                <div class="form-grid">
+                  <label>Hospital Name<input class="input" value="Ospital ng Muntinlupa" readonly /></label>
+                  <label>Department<input class="input" value="Emergency Medicine & Clinical Informatics" readonly /></label>
+                  <label>System<input class="input" value="OSMun-XAI Hypertension Diagnostic Support" readonly /></label>
+                </div>
+              </section>
+
+              <section class="card">
+                <header class="card-head-col"><h3 class="card-title-lg">System Information</h3></header>
+                <div class="form-grid">
+                  <label>Version<input class="input" value="1.0.0" readonly /></label>
+                  <label>Environment<input class="input" value="XAMPP / PHP / MySQL" readonly /></label>
+                  <label>Database<input class="input" value="osmun_htn" readonly /></label>
+                </div>
+              </section>
+
+              <section class="card">
+                <header class="card-head-col"><h3 class="card-title-lg">AI Model Information</h3></header>
+                <div class="form-grid">
+                  <label>Model<input class="input" value="Hypertension Classification Engine" readonly /></label>
+                  <label>Explainability<input class="input" value="XAI-enabled" readonly /></label>
+                  <label>Training<input class="input" value="Clinical hypertension dataset" readonly /></label>
+                </div>
+              </section>
+
+              <section class="card">
+                <header class="card-head-col"><h3 class="card-title-lg">Security Settings</h3></header>
+                <div class="form-grid">
+                  <label>Password Management<input class="input" value="Available (change password above)" readonly /></label>
+                  <label>Role-Based Access Control<input class="input" value="Available (admin-only access)" readonly /></label>
+                  <label>Two-Factor Authentication<input class="input" value="Not Implemented" readonly /></label>
+                  <label>Session Management<input class="input" value="Available (PHP server-side sessions)" readonly /></label>
+                  <label>Password Policy<input class="input" value="Minimum 8 characters" readonly /></label>
+                </div>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div id="app-footer"></div>
+
+    <script src="js/engine.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/ui.js?v=13"></script>
+    <script src="js/settings.js"></script>
+  </body>
+</html>

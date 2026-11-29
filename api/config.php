@@ -39,3 +39,32 @@ function respond($data, $code = 200) {
 function current_user() {
     return isset($_SESSION['user']) ? $_SESSION['user'] : null;
 }
+
+function require_auth() {
+    $u = current_user();
+    if (!$u) respond(['ok' => false, 'message' => 'Authentication required.'], 401);
+    return $u;
+}
+
+function require_admin() {
+    $u = require_auth();
+    if (($u['role'] ?? '') !== 'Administrator') respond(['ok' => false, 'message' => 'Administrator access required.'], 403);
+    return $u;
+}
+
+function log_activity($pdo, $userId, $userName, $activity, $type = 'system', $status = 'success') {
+    try {
+        $stmt = $pdo->prepare('INSERT INTO activity_logs (id, user_id, user_name, activity, activity_type, status, created_at) VALUES (:id, :uid, :name, :act, :type, :status, :ca)');
+        $stmt->execute([
+            ':id' => 'LOG-' . uniqid(),
+            ':uid' => $userId,
+            ':name' => $userName,
+            ':act' => $activity,
+            ':type' => $type,
+            ':status' => $status,
+            ':ca' => date('Y-m-d H:i:s'),
+        ]);
+    } catch (Exception $e) {
+        // logging must not break the main operation
+    }
+}

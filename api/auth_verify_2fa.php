@@ -13,4 +13,5 @@ if (!$user) respond(['ok'=>false,'message'=>'User not found.'],404);
 if (!empty($user['full_name'])) $user['name'] = $user['full_name'];
 $_SESSION['user'] = $user;
 unset($_SESSION['pending_2fa']);
+log_activity($pdo, $user['id'], $user['name'] ?? $user['full_name'] ?? 'User', 'User logged in', 'authentication');
 respond(['ok'=>true,'user'=>$user]);

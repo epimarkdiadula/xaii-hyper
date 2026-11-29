@@ -11,8 +11,20 @@ CREATE TABLE IF NOT EXISTS users (
   employee_id VARCHAR(60) NOT NULL UNIQUE,
   email VARCHAR(120) NOT NULL UNIQUE,
   role VARCHAR(40) NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'active',
   password_hash VARCHAR(255) NOT NULL,
   created_at DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS activity_logs (
+  id VARCHAR(40) PRIMARY KEY,
+  user_id VARCHAR(40),
+  user_name VARCHAR(120),
+  activity VARCHAR(255) NOT NULL,
+  activity_type VARCHAR(60),
+  status VARCHAR(40) NOT NULL DEFAULT 'success',
+  created_at DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS assessments (
