@@ -88,9 +88,22 @@ async function authLogin(identifier, password) {
   const { data, error } = await client.auth.signInWithPassword({ email, password });
   if (error) return { ok: false, message: error.message };
 
-  const profile = await fetchProfile(data.user.id);
+  let profile = await fetchProfile(data.user.id);
   if (!profile) {
-    // Try to get the raw error for diagnostics
+    // Try to create the profile if it is missing (RLS allows self-insert)
+    try {
+      await client.from("profiles").insert({
+        id: data.user.id,
+        name: (data.user.email || "").split("@")[0] || "User",
+        full_name: (data.user.email || "").split("@")[0] || "User",
+        email: data.user.email,
+        role: "Staff",
+        status: "active",
+      });
+      profile = await fetchProfile(data.user.id);
+    } catch (e) { /* ignore */ }
+  }
+  if (!profile) {
     const { error: qErr } = await client.from("profiles").select("*").eq("id", data.user.id).single();
     return { ok: false, message: "Profile not found: " + (qErr ? qErr.message : "no row") };
   }
@@ -105,7 +118,20 @@ async function authVerify2FA(code) {
   if (!client) return { ok: false, message: "Supabase client not loaded." };
   const { data: { session } } = await client.auth.getSession();
   if (!session) return { ok: false, message: "No active session." };
-  const profile = await fetchProfile(session.user.id);
+  let profile = await fetchProfile(session.user.id);
+  if (!profile) {
+    try {
+      await client.from("profiles").insert({
+        id: session.user.id,
+        name: (session.user.email || "").split("@")[0] || "User",
+        full_name: (session.user.email || "").split("@")[0] || "User",
+        email: session.user.email,
+        role: "Staff",
+        status: "active",
+      });
+      profile = await fetchProfile(session.user.id);
+    } catch (e) { /* ignore */ }
+  }
   if (!profile) return { ok: false, message: "Profile not found." };
   authSetSession(profile);
   try {

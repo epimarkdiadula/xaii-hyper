@@ -6,7 +6,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   name text not null,
   full_name text,
-  employee_id text unique not null,
+  employee_id text unique,
   email text unique not null,
   role text not null default 'Staff',
   status text not null default 'active',
@@ -26,7 +26,7 @@ begin
     new.id,
     coalesce(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
     coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
-    coalesce(new.raw_user_meta_data->>'employee_id', 'EMP-' || substr(new.id::text, 1, 8)),
+    nullif(new.raw_user_meta_data->>'employee_id', ''),
     new.email,
     coalesce(new.raw_user_meta_data->>'role', 'Staff'),
     'active'
@@ -103,6 +103,11 @@ create policy "Admins can insert profiles"
   on public.profiles for insert
   with check (public.is_admin());
 
+drop policy if exists "Users can insert own profile" on public.profiles;
+create policy "Users can insert own profile"
+  on public.profiles for insert
+  with check (auth.uid() = id);
+
 drop policy if exists "Admins can update profiles" on public.profiles;
 create policy "Admins can update profiles"
   on public.profiles for update
@@ -145,3 +150,17 @@ drop policy if exists "Users can view own activity logs" on public.activity_logs
 create policy "Users can view own activity logs"
   on public.activity_logs for select
   using (auth.uid() = user_id);
+
+-- Table-level grants (required in addition to RLS)
+grant usage on schema public to anon, authenticated;
+
+revoke all on public.profiles from anon, authenticated;
+grant select, insert, update, delete on public.profiles to authenticated;
+
+revoke all on public.assessments from anon, authenticated;
+grant select, insert, update on public.assessments to authenticated;
+
+revoke all on public.activity_logs from anon, authenticated;
+grant select, insert on public.activity_logs to authenticated;
+
+grant execute on function public.is_admin() to anon, authenticated;
