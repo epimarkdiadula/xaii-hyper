@@ -17,8 +17,5 @@
   "bugs": {
     "url": "https://github.com/epimarkdiadula/xaii-hyper/issues"
   },
-  "homepage": "https://github.com/epimarkdiadula/xaii-hyper#readme",
-  "dependencies": {
-    "@supabase/supabase-js": "^2.119.2"
-  }
+  "homepage": "https://github.com/epimarkdiadula/xaii-hyper#readme"
 }

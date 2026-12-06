@@ -1,0 +1,6 @@
+# Dependencies (this app is plain HTML/CSS/JS with no build step)
+node_modules/
+
+# Local environment and logs
+.env
+*.log
