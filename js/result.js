@@ -252,6 +252,7 @@ function renderResults() {
   if (nar) nar.innerHTML = narrativeHtml(latest);
   const dec = $("#decision");
   if (dec) dec.innerHTML = decisionHtml(latest);
+  renderAIExplanation().then(() => renderAIPlanRationale());
   renderMLResult();
 }
 
@@ -324,6 +325,189 @@ async function renderMLResult() {
             <p class="muted xs">Unavailable: ${esc(err.message)}</p>
           </div>
         </header>
+      </section>`;
+  }
+}
+
+/* ---------- local AI explanation (Ollama) with deterministic fallback ---------- */
+function buildAIPayload(focus = "result") {
+  const a = latest;
+  const i = state.input;
+  const meta = CLASS_META[a.classification];
+  const payload = {
+    // No patient name, ID, or free-text identifiers are sent.
+    focus,
+    classification: meta.label,
+    blood_pressure: `${i.systolic}/${i.diastolic} mmHg`,
+    heart_rate: `${i.heartRate} bpm`,
+    risk_percent: Math.round(a.riskScore * 100),
+    confidence_percent: Math.round(a.confidence * 100),
+    triage: a.triage.label,
+    guideline: "2017 ACC/AHA hypertension guideline",
+    top_factors: a.contributions.slice(0, 6).map((c) => {
+      const magnitude = Math.abs(c.value);
+      const strength = magnitude >= 1 ? "strong" : magnitude >= 0.4 ? "moderate" : "mild";
+      return {
+        factor: c.label,
+        effect: c.value >= 0 ? "increases risk" : "decreases risk",
+        strength,
+      };
+    }),
+    red_flags: a.redFlags.slice(0, 6),
+  };
+
+  if (focus === "plan") {
+    // The rule-based care plan is supplied only so the model can explain it.
+    payload.care_plan = {
+      immediate: a.recommendations.immediate.slice(0, 4),
+      medication: a.recommendations.medication.slice(0, 4),
+      lifestyle: a.recommendations.lifestyle.slice(0, 4),
+      referral: a.recommendations.referral.slice(0, 3),
+    };
+  }
+  return payload;
+}
+
+function fallbackExplanation(a) {
+  const meta = CLASS_META[a.classification];
+  const sections = (a.narrative || [])
+    .filter((s) => /rationale|driver/i.test(s.title))
+    .map((s) => s.text);
+  if (sections.length) return sections.join(" ");
+  const drivers = (a.contributions || [])
+    .slice(0, 3)
+    .map((c) => `${c.label} (${c.value >= 0 ? "+" : ""}${c.value.toFixed(2)})`)
+    .join(", ");
+  return `The encounter is classified as ${meta.label} with an estimated ${Math.round(a.riskScore * 100)}% risk. The strongest contributing factors are ${drivers}.`;
+}
+
+function fallbackPlanRationale(a) {
+  const meta = CLASS_META[a.classification];
+  return `Why this plan: ${meta.label} with an estimated ${Math.round(a.riskScore * 100)}% risk calls for the guideline protocol shown above. The sequence starts with confirming the reading and checking for target-organ involvement, then reviews medication, reinforces lifestyle measures, and sets the follow-up interval according to the ${meta.label} pathway.`;
+}
+
+function paragraphsHtml(text) {
+  return String(text)
+    .split(/\n{2,}/)
+    .map((p) => p.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .map((p) => `<p>${esc(p)}</p>`)
+    .join("");
+}
+
+async function renderAIExplanation() {
+  const host = $("#ai-explanation");
+  if (!host || !latest) return;
+
+  host.innerHTML = `
+    <section class="card">
+      <header class="card-head">
+        <span class="icon-box">${icon("sparkles", 16)}</span>
+        <div>
+          <h3 class="card-title">AI Clinical Explanation</h3>
+          <p class="muted xs">Generating a plain-language explanation and plan rationale with the local model... this can take up to a minute on CPU.</p>
+        </div>
+      </header>
+    </section>`;
+
+  try {
+    const res = await fetch("api/ai_explain.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(buildAIPayload("result")),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data || !data.ok || !data.explanation) {
+      throw new Error((data && data.message) || "AI service unavailable");
+    }
+    host.innerHTML = `
+      <section class="card">
+        <header class="card-head">
+          <span class="icon-box">${icon("sparkles", 16)}</span>
+          <div>
+            <h3 class="card-title">AI Clinical Explanation</h3>
+            <p class="muted xs">Local model ${esc(data.model || "Ollama")} - grounded on the assessment engine's findings</p>
+          </div>
+        </header>
+        <div class="card-body">
+          ${paragraphsHtml(data.explanation)}
+          <p class="muted xs">Generated on this machine; no patient identifiers were sent to an external service.</p>
+        </div>
+      </section>`;
+  } catch (err) {
+    host.innerHTML = `
+      <section class="card">
+        <header class="card-head">
+          <span class="icon-box">${icon("sparkles", 16)}</span>
+          <div>
+            <h3 class="card-title">Clinical Explanation</h3>
+            <p class="muted xs">Rule-based fallback - local AI service is not running</p>
+          </div>
+        </header>
+        <div class="card-body">
+          ${paragraphsHtml(fallbackExplanation(latest))}
+          <p class="muted xs">Start Ollama to replace this with an AI-written explanation. The clinical assessment above is unaffected.</p>
+        </div>
+      </section>`;
+  }
+}
+
+/* ---------- AI rationale for the rule-based care plan ---------- */
+async function renderAIPlanRationale() {
+  const host = $("#ai-plan");
+  if (!host || !latest) return;
+
+  host.innerHTML = `
+    <section class="card">
+      <header class="card-head">
+        <span class="icon-box">${icon("sparkles", 16)}</span>
+        <div>
+          <h3 class="card-title">AI Plan Rationale</h3>
+          <p class="muted xs">Explaining how the care plan follows from the result with the local model...</p>
+        </div>
+      </header>
+    </section>`;
+
+  try {
+    const res = await fetch("api/ai_explain.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(buildAIPayload("plan")),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data || !data.ok || !data.explanation) {
+      throw new Error((data && data.message) || "AI service unavailable");
+    }
+    host.innerHTML = `
+      <section class="card">
+        <header class="card-head">
+          <span class="icon-box">${icon("sparkles", 16)}</span>
+          <div>
+            <h3 class="card-title">AI Plan Rationale</h3>
+            <p class="muted xs">Local model ${esc(data.model || "Ollama")} - summarising the care plan above, not changing it</p>
+          </div>
+        </header>
+        <div class="card-body">
+          ${paragraphsHtml(data.explanation)}
+          <p class="muted xs">The protocol panels above remain the authoritative source; the model only explains them.</p>
+        </div>
+      </section>`;
+  } catch (err) {
+    host.innerHTML = `
+      <section class="card">
+        <header class="card-head">
+          <span class="icon-box">${icon("sparkles", 16)}</span>
+          <div>
+            <h3 class="card-title">Plan Rationale</h3>
+            <p class="muted xs">Rule-based fallback - local AI service is not running</p>
+          </div>
+        </header>
+        <div class="card-body">
+          ${paragraphsHtml(fallbackPlanRationale(latest))}
+          <p class="muted xs">Start Ollama to replace this with an AI-written rationale. The care plan itself is unaffected.</p>
+        </div>
       </section>`;
   }
 }
@@ -567,7 +751,7 @@ function initResultPage() {
 
   // back-to-input button if present
   const backBtn = $("#back-to-input");
-  if (backBtn) backBtn.addEventListener("click", () => { window.location.href = "index.html"; });
+  if (backBtn) backBtn.addEventListener("click", () => { window.location.href = "index.html?v=51"; });
 }
 
 // Auto-init when loaded on result page

@@ -13,7 +13,7 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
     />
-    <link rel="stylesheet" href="css/styles.css?v=47" />
+    <link rel="stylesheet" href="css/styles.css?v=50" />
     <script src="js/auth.js?v=12"></script>
     <script>requireAuth();</script>
   </head>
@@ -29,22 +29,23 @@
             <h1>Assessment Result</h1>
             <p class="muted">Live result for the patient currently open in the form.</p>
           </div>
-          <a href="index.html" class="btn btn-outline" id="back-to-input">← Back to patient input</a>
+          <a href="index.html?v=51" class="btn btn-outline" id="back-to-input">← Back to patient input</a>
         </div>
 
         <div class="stack">
           <div id="diagnosis"></div>
           <div id="importance"></div>
           <div id="narrative"></div>
+          <div id="ai-explanation"></div>
           <div id="decision"></div>
+          <div id="ai-plan"></div>
           <div id="ml-result"></div>
         </div>
       </div>
     </main>
+      <div id="app-footer"></div>
       </div>
     </div>
-
-    <div id="app-footer"></div>
 
     <!-- Report pop-up -->
     <dialog id="report-dialog" class="report-dialog">
@@ -66,8 +67,8 @@
     <script src="js/engine.js"></script>
     <script src="js/data.js"></script>
     <script src="js/store.js"></script>
-    <script src="js/ui.js?v=18"></script>
-    <script src="js/result.js?v=2"></script>
+    <script src="js/ui.js?v=19"></script>
+    <script src="js/result.js?v=7"></script>
     <script>initResultPage();</script>
   </body>
 </html>

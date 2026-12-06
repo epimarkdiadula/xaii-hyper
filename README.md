@@ -72,7 +72,7 @@ The project now includes `login.html`, `register.html`, and `2fa.html`.
 ## Machine Learning / SHAP Integration
 1. Install Python packages:
    `pip install -r ai/requirements.txt`
-2. Train the model (optional, pre-trained files are included):
+2. Train the model (optional — trained artifacts are **not** bundled in this repository):
    `cd ai/src`
    `python preprocess.py`
    `python train.py`
@@ -83,3 +83,32 @@ The project now includes `login.html`, `register.html`, and `2fa.html`.
 5. Open `http://localhost/osmun-heart-guard-html/`.
 
 The result page calls the ML service through PHP and displays a screening prediction plus SHAP feature contributions. This is decision support only, not a medical diagnosis.
+
+## Local AI Explanation (Ollama)
+The Result page can ask a **local** large language model to rewrite the assessment engine's findings into clinician-facing prose. This is optional and fully local — no patient data leaves the machine.
+
+The AI produces two separate cards, requested in sequence so the second appears as soon as the first finishes:
+
+- **AI Clinical Explanation** — a 3–5 sentence explanation of the result: classification, risk, contributing factors, and red flags.
+- **AI Plan Rationale** — a 2–3 sentence explanation of *why the rule-based care plan follows from the result*. It only summarises the supplied plan; it never adds, removes, or changes an action, drug, dose, or follow-up interval. The four care-plan panels remain deterministic and authoritative.
+
+1. Install Ollama from <https://ollama.com/download>.
+2. Pull a model once: `ollama pull llama3.2:1b` (≈1.3 GB; use `llama3.2` for better quality on machines with 8 GB+ free RAM).
+3. Keep Ollama running. It listens on `http://127.0.0.1:11434` by default.
+4. Open the Result page. The **AI Clinical Explanation** card is generated automatically, followed by **AI Plan Rationale**.
+5. Settings → *AI Explanation Service* shows whether the local model is Online or using the rule-based fallback.
+
+**Fallback:** if Ollama is stopped or the model is missing, `js/result.js` silently falls back to deterministic text produced by `js/engine.js` for both cards. The assessment and all other features keep working.
+
+**Grounded, not free-form:** only the computed findings (classification, BP, risk, contributing factors, red flags) are sent for the explanation. The care plan is sent only for the rationale request. The patient's name and ID are never sent. The model is instructed not to invent facts, change the risk score, or prescribe treatment.
+
+**Configuration** (`api/ai_explain.php`, environment variables — defaults work locally):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `AI_BASE_URL` | `http://127.0.0.1:11434/v1` | OpenAI-compatible endpoint |
+| `AI_MODEL` | `llama3.2:1b` | Ollama model name |
+| `AI_API_KEY` | *(empty)* | Only needed for cloud providers |
+| `AI_TIMEOUT` | `120` | Seconds |
+
+Because the endpoint is OpenAI-compatible, the same code can later point to a hosted provider by changing these variables — no frontend changes required.

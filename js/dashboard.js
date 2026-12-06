@@ -223,7 +223,7 @@ $("#queue").addEventListener("click", (e) => {
   if (!record) return;
   loadRecord(record);
   queueToast(`Loaded ${record.input.fullName || record.input.patientId}`, { type: "success" });
-  window.location.href = "index.html";
+  window.location.href = "index.html?v=51";
 });
 
 /* ---------- start ---------- */

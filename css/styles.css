@@ -923,12 +923,36 @@ body {
 }
 
 .app-shell {
-  display: grid;
-  grid-template-columns: 205px 1fr;
-  min-height: 100vh;
+  --sidebar-width: 205px;
+  display: block;
+  height: 100vh;
+  overflow: hidden;
+  /* Reserve space for the fixed sidebar so content never renders underneath it. */
+  padding-left: var(--sidebar-width);
+}
+
+/* Right-hand column: the only vertical scroll container on the page. */
+.app-shell > div {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  height: 100vh;
+  height: 100dvh;
+  /* No internal scrollbar: the sidebar stays fully visible while content scrolls. */
+  overflow: hidden;
+  z-index: 1000;
   background-image: url("../backgroundsidebar.png");
   background-size: cover;
   background-position: center;
@@ -939,7 +963,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  min-height: 100vh;
 }
 
 .sidebar-brand {
@@ -986,6 +1009,26 @@ body {
 .sidebar-divider { height: 1px; margin: .5rem .25rem; background: rgba(0, 213, 232, .18); }
 .sidebar-section { font-size: .65rem; letter-spacing: .1em; color: #A8C5D8; padding: .5rem .75rem 0; text-transform: uppercase; font-weight: 700; }
 .admin-badge { margin-left: auto; font-size: 9px; padding: 1px 6px; }
+
+/* Short viewports: compact the sidebar so every link fits without an internal scrollbar. */
+@media (max-height: 880px) {
+  .sidebar { padding: .75rem; gap: .5rem; }
+  .sidebar-brand { padding: .5rem; margin-bottom: 0; }
+  .sidebar-brand img { width: 56px; height: 56px; }
+  .sidebar-brand span { margin-top: .15rem; line-height: 1.3; }
+  .sidebar-nav { gap: 1px; }
+  .sidebar-link { padding: .4rem .75rem; }
+  .sidebar-divider { margin: .3rem .25rem; }
+  .sidebar-section { padding: .25rem .75rem 0; }
+  .sidebar-footer { padding: .5rem; line-height: 1.3; }
+}
+@media (max-height: 620px) {
+  .sidebar { padding: .6rem; gap: .4rem; }
+  .sidebar-brand img { width: 44px; height: 44px; }
+  .sidebar-brand span { display: none; }
+  .sidebar-link { padding: .3rem .6rem; }
+  .sidebar-footer { display: none; }
+}
 
 .topbar {
   position: relative;
@@ -1088,7 +1131,7 @@ body {
 .chart-box { height: 300px; padding: 0.75rem 1.5rem 1.5rem; }
 
 @media (max-width: 900px) {
-  .app-shell { grid-template-columns: 1fr; }
+  .app-shell { padding-left: 0; }
   .sidebar { display: none; }
 }
 

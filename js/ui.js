@@ -7,6 +7,10 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
+/* Bump when page markup changes. Versioned page links avoid stale cached HTML. */
+const PAGE_VERSION = "51";
+const pageUrl = (file) => `${file}?v=${PAGE_VERSION}`;
+
 // Makes user-typed text safe to put inside HTML (prevents "<script>" tricks)
 function esc(value) {
   return String(value ?? "")
@@ -175,7 +179,7 @@ function goToPatientPage(message) {
     toast(message, { type: "success" });
   } else {
     queueToast(message, { type: "success" });
-    window.location.href = "index.html";
+    window.location.href = pageUrl("index.html");
   }
 }
 
@@ -192,7 +196,7 @@ function renderHeader(activePage) {
   ).join("");
 
   const navItems = nav
-    .map((n) => `<a href="${n.href}" class="${n.key === activePage ? "active" : ""}">${n.label}</a>`)
+    .map((n) => `<a href="${pageUrl(n.href)}" class="${n.key === activePage ? "active" : ""}">${n.label}</a>`)
     .join("");
 
   const sidebarHost = $("#app-sidebar");
@@ -204,15 +208,15 @@ function renderHeader(activePage) {
         <div><strong>MediGuide<span class="xai">-XAI</span></strong><span>Smarter Insights. Better Decision.</span></div>
       </div>
       <nav class="sidebar-nav">
-        <a href="dashboard.html" class="sidebar-link ${activePage === "dashboard" ? "active" : ""}">${icon("gauge", 16)} Dashboard</a>
-        <a href="index.html" class="sidebar-link ${activePage === "assessment" ? "active" : ""}">${icon("clipboard-list", 16)} Assessment</a>
-        <a href="result.html" class="sidebar-link ${activePage === "result" ? "active" : ""}">${icon("activity", 16)} Result</a>
-        <a href="records.html" class="sidebar-link ${activePage === "records" ? "active" : ""}">${icon("folder-open", 16)} Records</a>
+        <a href="${pageUrl("dashboard.html")}" class="sidebar-link ${activePage === "dashboard" ? "active" : ""}">${icon("gauge", 16)} Dashboard</a>
+        <a href="${pageUrl("index.html")}" class="sidebar-link ${activePage === "assessment" ? "active" : ""}">${icon("clipboard-list", 16)} Assessment</a>
+        <a href="${pageUrl("result.html")}" class="sidebar-link ${activePage === "result" ? "active" : ""}">${icon("activity", 16)} Result</a>
+        <a href="${pageUrl("records.html")}" class="sidebar-link ${activePage === "records" ? "active" : ""}">${icon("folder-open", 16)} Records</a>
       <div class="sidebar-divider"></div>
       <p class="sidebar-section">System Management</p>
-      <a href="users.html" class="sidebar-link ${activePage === "users" ? "active" : ""}">${icon("users", 16)} <span class="sidebar-link-label">User Management</span> <span class="badge tone-caution admin-badge">ADMIN</span></a>
-      <a href="activity-logs.html" class="sidebar-link ${activePage === "logs" ? "active" : ""}">${icon("clipboard-list", 16)} <span class="sidebar-link-label">Activity Logs</span> <span class="badge tone-caution admin-badge">ADMIN</span></a>
-      <a href="settings.html" class="sidebar-link ${activePage === "settings" ? "active" : ""}">${icon("settings", 16)} Settings</a>
+      <a href="${pageUrl("users.html")}" class="sidebar-link ${activePage === "users" ? "active" : ""}">${icon("users", 16)} <span class="sidebar-link-label">User Management</span> <span class="badge tone-caution admin-badge">ADMIN</span></a>
+      <a href="${pageUrl("activity-logs.html")}" class="sidebar-link ${activePage === "logs" ? "active" : ""}">${icon("clipboard-list", 16)} <span class="sidebar-link-label">Activity Logs</span> <span class="badge tone-caution admin-badge">ADMIN</span></a>
+      <a href="${pageUrl("settings.html")}" class="sidebar-link ${activePage === "settings" ? "active" : ""}">${icon("settings", 16)} Settings</a>
         <a href="#" class="sidebar-link" onclick="authSignOut(); return false;">${icon("users", 16)} Logout</a>
       </nav>
       <div class="sidebar-footer">MediGuide-XAI<br/>Clinical Decision Support</div>`;

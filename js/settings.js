@@ -13,6 +13,23 @@ initPage("settings");
   } catch (e) { /* ignore */ }
 })();
 
+// Show whether the local AI explanation service (Ollama) is reachable
+(async function () {
+  const field = document.getElementById("set-ai-status");
+  if (!field) return;
+  try {
+    const res = await fetch("api/ai_explain.php?status=1", { credentials: "same-origin" });
+    const data = await res.json();
+    if (data && data.online) {
+      field.value = `Online - local model (${data.model})`;
+    } else {
+      field.value = "Offline - using rule-based fallback";
+    }
+  } catch (e) {
+    field.value = "Offline - using rule-based fallback";
+  }
+})();
+
 $("#cp-save").addEventListener("click", async () => {
   const current = $("#cp-current").value;
   const next = $("#cp-new").value;

@@ -13,10 +13,10 @@ $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 $err = curl_error($ch);
 curl_close($ch);
 if ($response === false) {
-    respond(['ok' => false, 'message' => 'ML service unavailable: ' . $err], 503);
+    respond(['ok' => false, 'message' => 'ML service unavailable: ' . $err]);
 }
 $data = json_decode($response, true);
 if ($httpCode >= 400 || !is_array($data)) {
-    respond(['ok' => false, 'message' => 'ML service error', 'details' => $response], 502);
+    respond(['ok' => false, 'message' => 'ML service error', 'details' => $response]);
 }
 respond(['ok' => true, 'result' => $data]);
