@@ -30,13 +30,18 @@ if ($method === 'POST') {
     if (!$input) respond(['ok' => false, 'message' => 'Missing input'], 400);
 
     $id = isset($d['id']) ? $d['id'] : ('REC-' . uniqid());
-    $stmt = $pdo->prepare('INSERT INTO assessments (id, patient_id, full_name, age, sex, encounter_at, clinician, classification, risk_score, confidence, triage, input_json, saved_at)
-        VALUES (:id, :patient_id, :full_name, :age, :sex, :encounter_at, :clinician, :classification, :risk_score, :confidence, :triage, :input_json, :saved_at)
-        ON DUPLICATE KEY UPDATE input_json=VALUES(input_json)');
+    $dob = $input['dateOfBirth'] ?? null;
+    if ($dob !== null && $dob !== '' && $dob > date('Y-m-d')) {
+        respond(['ok' => false, 'message' => 'Date of birth cannot be in the future.'], 400);
+    }
+    $stmt = $pdo->prepare('INSERT INTO assessments (id, patient_id, full_name, date_of_birth, age, sex, encounter_at, clinician, classification, risk_score, confidence, triage, input_json, saved_at)
+        VALUES (:id, :patient_id, :full_name, :date_of_birth, :age, :sex, :encounter_at, :clinician, :classification, :risk_score, :confidence, :triage, :input_json, :saved_at)
+        ON DUPLICATE KEY UPDATE input_json=VALUES(input_json), date_of_birth=VALUES(date_of_birth), age=VALUES(age)');
     $stmt->execute([
         ':id' => $id,
         ':patient_id' => $input['patientId'] ?? null,
         ':full_name' => $input['fullName'] ?? null,
+        ':date_of_birth' => ($dob === '' ? null : $dob),
         ':age' => $input['age'] ?? null,
         ':sex' => $input['sex'] ?? null,
         ':encounter_at' => $input['encounterAt'] ?? null,

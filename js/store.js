@@ -94,6 +94,11 @@ function newPatient() {
 }
 
 function saveAssessment() {
+  // Age is always derived from the stored date of birth.
+  if (state.input.dateOfBirth) {
+    const computedAge = ageFromDob(state.input.dateOfBirth);
+    if (computedAge != null) state.input.age = computedAge;
+  }
   const a = assess(state.input);
   const record = {
     id: `${state.input.patientId || "UNREG"}-${Date.now()}`,

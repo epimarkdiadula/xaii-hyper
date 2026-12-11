@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Final Clinical Assessment — OSMun-XAI</title>
+    <meta name="description" content="Doctor-reviewed final clinical assessment incorporating the preliminary AI estimate and actual encoded diagnostic results." />
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="css/styles.css?v=52" />
+    <script src="js/auth.js?v=12"></script>
+    <script>requireAuth();</script>
+  </head>
+
+  <body>
+    <div class="app-shell">
+      <aside id="app-sidebar"></aside>
+      <div>
+        <div id="app-header"></div>
+        <main>
+          <div class="container">
+            <div class="page-title page-title-split">
+              <div>
+                <p class="eyebrow text-primary">Clinical Management</p>
+                <h1>Final Clinical Assessment</h1>
+                <p class="muted">Combine the preliminary AI estimate, encoded diagnostic results, and physician judgement.</p>
+              </div>
+              <div class="btn-row" id="top-actions">
+                <a href="followup.html" class="btn btn-outline" id="btn-followup"></a>
+              </div>
+            </div>
+
+            <div id="page-alert" class="page-alert" hidden></div>
+            <div id="loading-card" class="card"><div class="empty-state"><p class="muted">Loading follow-up record…</p></div></div>
+
+            <div id="final-content" hidden>
+              <div id="gate-host"></div>
+              <div class="final-layout">
+                <div class="stack" id="report-host"></div>
+                <div class="stack" id="form-host"></div>
+              </div>
+            </div>
+          </div>
+        </main>
+        <div id="app-footer"></div>
+      </div>
+    </div>
+
+    <dialog id="preview-dialog" class="report-dialog preview-dialog">
+      <div class="report-head">
+        <div>
+          <h2>Final Clinical Assessment Report</h2>
+          <p class="muted xs" id="preview-subtitle">Preview · print or save as PDF</p>
+        </div>
+        <div class="report-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="preview-download"></button>
+          <button type="button" class="btn btn-primary btn-sm" id="preview-print"></button>
+          <button type="button" class="btn btn-ghost btn-sm" id="preview-close" aria-label="Close"></button>
+        </div>
+      </div>
+      <iframe id="preview-frame" class="report-frame" title="Final assessment preview"></iframe>
+    </dialog>
+
+    <script src="js/engine.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/ui.js?v=20"></script>
+    <script src="js/diagnostics-data.js?v=2"></script>
+    <script src="js/final-assessment.js?v=2"></script>
+  </body>
+</html>

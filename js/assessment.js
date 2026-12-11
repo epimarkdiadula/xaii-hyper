@@ -73,7 +73,8 @@ function buildForm() {
     <div class="grid-2">
       ${fieldHtml("Patient ID", `<input class="input mono" type="text" data-field="patientId" placeholder="OSM-2026-00000" />`)}
       ${fieldHtml("Full name", `<input class="input" type="text" data-field="fullName" placeholder="Surname, Given" />`)}
-      ${fieldHtml("Age (years)", `<input class="input mono" type="number" min="0" max="120" data-field="age" />`)}
+      ${fieldHtml("Date of birth", `<input class="input mono" type="date" max="${todayIsoDate()}" data-field="dateOfBirth" aria-label="Date of birth" />`)}
+      ${fieldHtml("Computed age", `<input class="input mono tabular" type="text" data-age-display readonly aria-readonly="true" placeholder="—" tabindex="-1" />`, "years old · auto")}
       ${fieldHtml(
         "Sex",
         `<select class="input" data-field="sex"><option value="Female">Female</option><option value="Male">Male</option></select>`,
@@ -84,8 +85,6 @@ function buildForm() {
            <input class="input mono" type="datetime-local" data-field="encounterAt" />
            <button type="button" class="btn btn-secondary btn-now" data-action="now">${icon("timer", 14)} Now</button>
          </div>`,
-        "",
-        "col-span-2",
       )}
     </div>`;
 
@@ -100,67 +99,56 @@ function buildForm() {
     ),
   ).join("")}</div>`;
 
-  const labs = `<div class="grid-vitals labs-grid">${LAB_DEFS.map((d) =>
-    fieldHtml(
-      d.label,
-      `<input class="input mono tabular" type="number" min="${d.min}" max="${d.max}" step="${d.step}" placeholder="—" data-lab="${d.key}" />`,
-      `${d.unit} · ref ${d.normal}`,
-    ),
-  ).join("")}</div>`;
-
   $("#form-col").innerHTML = `
     <div class="stack-sm">
-      ${sectionHtml("clipboard-list", "Patient demographics", "Encounter identification", demographics)}
+      ${sectionHtml("clipboard-list", "Patient demographics", "Encounter identification · age is computed from date of birth", demographics)}
       ${sectionHtml("heart-pulse", "Vital signs", "Live threshold flags per ACC/AHA", vitals)}
       ${sectionHtml("stethoscope", "Clinical symptoms", "Presenting complaints", checkGridHtml(SYMPTOM_DEFS, "symptoms"))}
       ${sectionHtml("history", "Medical history &amp; risk factors", "Comorbidities and lifestyle", checkGridHtml(HISTORY_DEFS, "history"))}
-
-      <details class="card labs" id="labs">
-        <summary class="labs-summary">
-          <span class="icon-box">${icon("flask", 16)}</span>
-          <span class="labs-text">
-            <span class="card-title">Laboratory values</span>
-            <span class="muted xs" id="labs-count"></span>
-          </span>
-          ${icon("chevron-down", 16, "chev")}
-        </summary>
-        <div class="labs-body">${labs}</div>
-      </details>
     </div>`;
+}
+
+// Fill the read-only age field from the stored date of birth.
+function setComputedAgeDisplay() {
+  const i = state.input;
+  if (!i.dateOfBirth && i.age != null) i.dateOfBirth = dobForAge(i.age);
+  const age = i.dateOfBirth ? ageFromDob(i.dateOfBirth) : null;
+  if (age != null) i.age = age;
+  const el = $("[data-age-display]");
+  if (el) el.value = age != null ? String(age) : "";
 }
 
 // Copy the values from state.input INTO the form controls
 function syncFormFromInput() {
   const i = state.input;
-  $$("[data-field]").forEach((el) => (el.value = i[el.dataset.field]));
+  if (!i.labs) i.labs = { creatinine: null, glucose: null, cholesterol: null, egfr: null, potassium: null, sodium: null, acr: null };
+  if (!i.dateOfBirth && i.age != null) i.dateOfBirth = dobForAge(i.age);
+  $$("[data-field]").forEach((el) => (el.value = i[el.dataset.field] ?? ""));
   $$("[data-vital]").forEach((el) => (el.value = i[el.dataset.vital]));
   if (i.initialSystolic == null) i.initialSystolic = i.systolic;
   if (i.initialDiastolic == null) i.initialDiastolic = i.diastolic;
   if (i.systolic == null) i.systolic = i.initialSystolic;
   if (i.diastolic == null) i.diastolic = i.initialDiastolic;
-  $$("[data-lab]").forEach((el) => (el.value = i.labs[el.dataset.lab] ?? ""));
   $$("input[type=checkbox]").forEach((el) => (el.checked = !!i[el.dataset.group][el.dataset.key]));
-  if (Object.values(i.labs).some((v) => v != null)) $("#labs").open = true;
+  setComputedAgeDisplay();
   refreshFormDecorations();
 }
 
-// Colour dots, highlighted checkboxes, and the "2/5 provided" text
+// Colour dots and highlighted checkboxes
 function refreshFormDecorations() {
   const i = state.input;
 
   VITALS.forEach((v) => {
     const flag = v.flag(i[v.key]);
     const dot = $(`[data-flag="${v.key}"]`);
-    dot.className = `flag-dot flag-${flag}`;
-    $(`[data-vital="${v.key}"]`).classList.toggle("is-crisis", flag === "crisis");
+    if (dot) dot.className = `flag-dot flag-${flag}`;
+    const input = $(`[data-vital="${v.key}"]`);
+    if (input) input.classList.toggle("is-crisis", flag === "crisis");
   });
 
   $$(".check-item").forEach((label) => {
     label.classList.toggle("is-checked", $("input", label).checked);
   });
-
-  const provided = LAB_DEFS.filter((d) => i.labs[d.key] != null).length;
-  $("#labs-count").textContent = `Optional — ${provided}/${LAB_DEFS.length} provided`;
 }
 
 // One listener handles every field in the form
@@ -170,14 +158,23 @@ function onFormInput(e) {
 
   if (el.dataset.field) {
     const f = el.dataset.field;
-    i[f] = f === "age" ? Number(el.value) || 0 : el.value;
+    if (f === "dateOfBirth") {
+      if (isFutureDate(el.value)) {
+        el.value = "";
+        i.dateOfBirth = "";
+        toast("Date of birth cannot be in the future", { type: "error" });
+      } else {
+        i.dateOfBirth = el.value;
+      }
+      setComputedAgeDisplay();
+    } else {
+      i[f] = el.value;
+    }
   } else if (el.dataset.vital) {
     i[el.dataset.vital] = Number(el.value) || 0;
     // keep the primary BP used for classification in sync with repeat/initial values
     i.systolic = i.systolic || i.initialSystolic || 0;
     i.diastolic = i.diastolic || i.initialDiastolic || 0;
-  } else if (el.dataset.lab) {
-    i.labs[el.dataset.lab] = el.value === "" ? null : Number(el.value);
   } else if (el.type === "checkbox") {
     i[el.dataset.group][el.dataset.key] = el.checked;
   } else {

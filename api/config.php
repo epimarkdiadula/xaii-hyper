@@ -52,6 +52,32 @@ function require_admin() {
     return $u;
 }
 
+function user_display_name($u) {
+    if (!$u) return 'User';
+    $name = trim((string)($u['full_name'] ?? ''));
+    if ($name === '') $name = trim((string)($u['name'] ?? ''));
+    return $name !== '' ? $name : 'User';
+}
+
+function user_has_role($u, $roles) {
+    return $u && in_array(($u['role'] ?? ''), $roles, true);
+}
+
+function require_any_role($roles) {
+    $u = require_auth();
+    if (!user_has_role($u, $roles)) {
+        respond(['ok' => false, 'message' => 'Your role is not authorized for this clinical action.'], 403);
+    }
+    return $u;
+}
+
+// Normalise a datetime-local or ISO value into MySQL DATETIME.
+function to_mysql_datetime($value) {
+    if (!$value) return date('Y-m-d H:i:s');
+    $ts = strtotime(str_replace('T', ' ', (string)$value));
+    return $ts ? date('Y-m-d H:i:s', $ts) : date('Y-m-d H:i:s');
+}
+
 function log_activity($pdo, $userId, $userName, $activity, $type = 'system', $status = 'success') {
     try {
         $stmt = $pdo->prepare('INSERT INTO activity_logs (id, user_id, user_name, activity, activity_type, status, created_at) VALUES (:id, :uid, :name, :act, :type, :status, :ca)');

@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS assessments (
   id VARCHAR(80) PRIMARY KEY,
   patient_id VARCHAR(60),
   full_name VARCHAR(120),
+  date_of_birth DATE,
   age INT,
   sex VARCHAR(10),
   encounter_at DATETIME,

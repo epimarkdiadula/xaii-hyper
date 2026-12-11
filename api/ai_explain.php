@@ -145,6 +145,19 @@ if (isset($payload['top_factors']) && is_array($payload['top_factors'])) {
     }
 }
 
+if (isset($payload['diagnostic_summary']) && is_array($payload['diagnostic_summary'])) {
+    $tests = [];
+    foreach (array_slice($payload['diagnostic_summary'], 0, 20) as $item) {
+        $item = $clean_string($item, 300);
+        if ($item !== '') {
+            $tests[] = $item;
+        }
+    }
+    if ($tests) {
+        $findings['diagnostic_summary'] = $tests;
+    }
+}
+
 if (isset($payload['red_flags']) && is_array($payload['red_flags'])) {
     $flags = [];
     foreach (array_slice($payload['red_flags'], 0, 6) as $flag) {
@@ -186,12 +199,31 @@ if (empty($findings['classification'])) {
 
 // Two separate calls are made: one for the result explanation and one for the
 // plan rationale. The plan call is the only one that receives care_plan.
-$focus = (isset($payload['focus']) && $payload['focus'] === 'plan') ? 'plan' : 'result';
+$focus = 'result';
+if (isset($payload['focus']) && in_array($payload['focus'], ['plan', 'final'], true)) {
+    $focus = $payload['focus'];
+}
 if ($focus === 'result') {
     unset($findings['care_plan']);
 }
 
-if ($focus === 'plan') {
+if ($focus === 'final') {
+    $systemPrompt = <<<'PROMPT'
+You are a clinical documentation assistant inside MediGuide-XAI, a hypertension diagnostic support tool used by healthcare professionals.
+
+Rewrite the supplied initial AI findings and encoded diagnostic test summary into a short final-assessment explanation of 3 to 5 sentences.
+
+Rules:
+- Use only the facts supplied. Never invent symptoms, measurements, diagnoses, medications, doses, or values.
+- Never change the initial classification, risk percentage, confidence, or triage level. Call them the preliminary AI estimate.
+- Explain that the encoded diagnostic results add supporting clinical information but do not automatically establish or rule out any heart disease.
+- Do not issue treatment orders, prescribe anything, or override the reviewing physician's findings.
+- Describe contributing factors qualitatively as mild, moderate, or strong. Never express them as multipliers, ratios, or "times normal".
+- Use plain professional English. Maximum 150 words.
+- Do not use markdown, headings, bullet points, or lists.
+- End with exactly this sentence: "Decision support only - final clinical judgment rests with the attending clinician."
+PROMPT;
+} elseif ($focus === 'plan') {
     $systemPrompt = <<<'PROMPT'
 You are a clinical documentation assistant inside MediGuide-XAI, a hypertension screening decision-support tool used by healthcare professionals.
 

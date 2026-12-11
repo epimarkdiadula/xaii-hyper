@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Follow-up Checkups — OSMun-XAI</title>
+    <meta name="description" content="Monitor referred patients, encode actual diagnostic test results, review them, and complete the final clinical assessment." />
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="css/styles.css?v=52" />
+    <script src="js/auth.js?v=12"></script>
+    <script>requireAuth();</script>
+  </head>
+
+  <body>
+    <div class="app-shell">
+      <aside id="app-sidebar"></aside>
+      <div>
+        <div id="app-header"></div>
+        <main>
+          <div class="container">
+            <div class="page-title page-title-split">
+              <div>
+                <p class="eyebrow text-primary">Clinical Management</p>
+                <h1>Follow-up Checkups</h1>
+                <p class="muted">Encode actual diagnostic results, monitor completion, and prepare the doctor-reviewed final assessment.</p>
+              </div>
+              <div class="btn-row">
+                <a href="diagnostics.html" class="btn btn-outline" id="btn-diagnostics"></a>
+              </div>
+            </div>
+
+            <div id="page-alert" class="page-alert" hidden></div>
+
+            <div class="grid-stats" id="fu-stats"></div>
+
+            <!-- referral queue -->
+            <section class="card fu-card">
+              <header class="card-head card-head-wrap">
+                <div class="grow-left">
+                  <h2 class="card-title">Referred patients</h2>
+                  <p class="muted xs" id="fu-count">—</p>
+                </div>
+              </header>
+              <div class="fu-toolbar">
+                <div class="search-wrap">
+                  <span class="search-icon" id="search-icon"></span>
+                  <input id="fu-search" class="input search-input" type="text" placeholder="Search patient, ID, referral or assessment" />
+                </div>
+                <select id="fu-status" class="input"></select>
+                <select id="fu-sort" class="input">
+                  <option value="newest">Newest referral</option>
+                  <option value="oldest">Oldest referral</option>
+                  <option value="name">Patient name</option>
+                  <option value="progress">Most complete</option>
+                  <option value="pending">Most pending</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Patient ID</th>
+                      <th>Patient name</th>
+                      <th>Age</th>
+                      <th>Initial visit</th>
+                      <th>Referral date</th>
+                      <th>Requested</th>
+                      <th>Completed</th>
+                      <th>Pending</th>
+                      <th>Follow-up status</th>
+                      <th class="right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fu-body">
+                    <tr><td colspan="10" class="empty-row">Loading referrals…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- detail -->
+            <section id="detail-section" class="fu-layout" hidden>
+              <div class="fu-main" id="detail-main"></div>
+              <div class="fu-side" id="detail-side"></div>
+            </section>
+          </div>
+        </main>
+        <div id="app-footer"></div>
+      </div>
+    </div>
+
+    <!-- cancel / not applicable dialog -->
+    <dialog id="cancel-dialog" class="report-dialog cancel-dialog">
+      <div class="report-head">
+        <div>
+          <h2>Cancel or mark a test not applicable</h2>
+          <p class="muted xs" id="cancel-test-name">—</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="cancel-close" aria-label="Close"></button>
+      </div>
+      <form method="dialog" id="cancel-form" class="stack-sm2">
+        <label class="field">
+          <span class="field-label">Action</span>
+          <select class="input" id="cancel-kind">
+            <option value="cancelled">Cancelled — test not performed</option>
+            <option value="not_applicable">Not applicable — not clinically indicated</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">Documented reason <span class="hint">required</span></span>
+          <textarea class="input textarea" id="cancel-reason" rows="3" placeholder="Explain why this test is cancelled or not applicable. This is stored in the audit trail."></textarea>
+        </label>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline" id="cancel-abort">Keep test pending</button>
+          <button type="submit" class="btn btn-primary" id="cancel-confirm">Authorize change</button>
+        </div>
+        <p class="muted xs">Only a Physician or Administrator can authorize this change. The reason and authorizing user are recorded.</p>
+      </form>
+    </dialog>
+
+    <!-- result audit trail dialog -->
+    <dialog id="audit-dialog" class="report-dialog audit-dialog">
+      <div class="report-head">
+        <div>
+          <h2>Result audit trail</h2>
+          <p class="muted xs" id="audit-subtitle">—</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="audit-close" aria-label="Close"></button>
+      </div>
+      <div id="audit-body" class="audit-body"></div>
+    </dialog>
+
+    <script src="js/engine.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/ui.js?v=20"></script>
+    <script src="js/diagnostics-data.js?v=2"></script>
+    <script src="js/followup.js?v=1"></script>
+  </body>
+</html>

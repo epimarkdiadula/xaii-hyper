@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Diagnostic Tests &amp; Referrals — OSMun-XAI</title>
+    <meta name="description" content="Select diagnostic tests, generate a referral form, and authorize it before the patient proceeds." />
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="css/styles.css?v=52" />
+    <script src="js/auth.js?v=12"></script>
+    <script>requireAuth();</script>
+  </head>
+
+  <body>
+    <div class="app-shell">
+      <aside id="app-sidebar"></aside>
+      <div>
+        <div id="app-header"></div>
+        <main>
+          <div class="container">
+            <div class="page-title page-title-split">
+              <div>
+                <p class="eyebrow text-primary">Clinical Management</p>
+                <h1>Diagnostic Tests</h1>
+                <p class="muted">Select appropriate examinations, document the clinical reason, and generate the referral form.</p>
+              </div>
+              <div class="btn-row">
+                <a href="followup.html" class="btn btn-outline" id="btn-followup"></a>
+              </div>
+            </div>
+
+            <div id="page-alert" class="page-alert" hidden></div>
+
+            <div class="diag-layout">
+              <!-- assessment picker -->
+              <section class="card diag-picker">
+                <header class="card-head card-head-col">
+                  <h2 class="card-title">1 · Select the initial assessment</h2>
+                  <p class="muted xs">Only saved assessments appear here. Each assessment can have one referral.</p>
+                </header>
+                <div class="toolbar diag-toolbar">
+                  <input id="assessment-search" class="input" type="text" placeholder="Search patient, ID, or reference" />
+                  <select id="assessment-filter" class="input">
+                    <option value="all">All assessments</option>
+                    <option value="none">No referral yet</option>
+                    <option value="referred">Referral exists</option>
+                  </select>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Patient</th>
+                        <th>Encounter</th>
+                        <th>AI class</th>
+                        <th>Referral</th>
+                      </tr>
+                    </thead>
+                    <tbody id="assessment-body">
+                      <tr><td colspan="4" class="empty-row">Loading assessments…</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="muted xs diag-picker-note" id="assessment-count"></p>
+              </section>
+
+              <!-- selection / existing referral -->
+              <section class="card diag-work">
+                <header class="card-head card-head-col">
+                  <h2 class="card-title" id="work-title">2 · Diagnostic test selection</h2>
+                  <p class="muted xs" id="work-subtitle">Pick an assessment on the left to begin.</p>
+                </header>
+                <div id="work-body" class="diag-work-body">
+                  <div class="empty-state">
+                    <span class="empty-icon" data-icon="clipboard-list"></span>
+                    <p class="bold">No assessment selected</p>
+                    <p class="muted small">Choose a saved initial assessment to review the patient and select diagnostic tests.</p>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- referral records -->
+            <section class="card diag-referrals">
+              <header class="card-head card-head-wrap">
+                <div class="grow-left">
+                  <h2 class="card-title">Referral records</h2>
+                  <p class="muted xs" id="referral-count">—</p>
+                </div>
+                <div class="search-wrap">
+                  <span class="search-icon" id="referral-search-icon"></span>
+                  <input id="referral-search" class="input search-input" type="text" placeholder="Search referrals" />
+                </div>
+                <select id="referral-status-filter" class="input filter-select"></select>
+              </header>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Patient</th>
+                      <th>Referral date</th>
+                      <th>Requested</th>
+                      <th>Completed</th>
+                      <th>Pending</th>
+                      <th>Status</th>
+                      <th class="right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="referral-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </main>
+        <div id="app-footer"></div>
+      </div>
+    </div>
+
+    <!-- referral preview dialog -->
+    <dialog id="referral-dialog" class="report-dialog preview-dialog">
+      <div class="report-head">
+        <div>
+          <h2>Diagnostic Test Referral Form</h2>
+          <p class="muted xs" id="preview-subtitle">Preview · print or save as PDF</p>
+        </div>
+        <div class="report-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="preview-download"></button>
+          <button type="button" class="btn btn-primary btn-sm" id="preview-print"></button>
+          <button type="button" class="btn btn-ghost btn-sm" id="preview-close" aria-label="Close"></button>
+        </div>
+      </div>
+      <iframe id="referral-frame" class="report-frame" title="Referral form preview"></iframe>
+    </dialog>
+
+    <script src="js/engine.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/ui.js?v=20"></script>
+    <script src="js/diagnostics-data.js?v=2"></script>
+    <script src="js/diagnostics.js?v=2"></script>
+  </body>
+</html>

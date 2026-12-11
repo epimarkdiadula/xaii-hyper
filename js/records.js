@@ -243,7 +243,7 @@ $("#log-body").addEventListener("click", (e) => {
     if (!record) return;
     loadRecord(record);
     queueToast("Record loaded into assessment", { type: "success" });
-    window.location.href = "index.html?v=51";
+    window.location.href = pageUrl("index.html");
   }
 
   if (delBtn) {

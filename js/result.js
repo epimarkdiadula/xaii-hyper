@@ -580,7 +580,6 @@ function reportBodyHtml() {
 
   const symptoms = SYMPTOM_DEFS.filter((d) => i.symptoms[d.key]).map((d) => d.label);
   const history = HISTORY_DEFS.filter((d) => i.history[d.key]).map((d) => d.label);
-  const labs = LAB_DEFS.filter((d) => i.labs[d.key] != null);
   const list = (arr) => arr.map((r) => `<li>${esc(r)}</li>`).join("");
 
   return `
@@ -601,6 +600,7 @@ function reportBodyHtml() {
       <table><tbody>
         <tr><th style="width:36%">Patient ID</th><td class="mono">${esc(i.patientId || "—")}</td></tr>
         <tr><th>Name</th><td>${esc(i.fullName || "—")}</td></tr>
+        <tr><th>Date of birth</th><td>${i.dateOfBirth ? esc(formatDate(i.dateOfBirth)) : "—"}</td></tr>
         <tr><th>Age / Sex</th><td>${i.age} y / ${i.sex}</td></tr>
         <tr><th>Encounter</th><td>${esc(formatEncounter(i.encounterAt))}</td></tr>
         <tr><th>Assessed by</th><td>${state.role}</td></tr>
@@ -622,14 +622,8 @@ function reportBodyHtml() {
         <div>${history.length ? esc(history.join(", ")) : "None reported"}</div>
       </div>
       <div>
-        <h3>Laboratory values</h3>
-        ${
-          labs.length
-            ? `<table><tbody>${labs
-                .map((d) => `<tr><th>${d.label}</th><td class="mono">${i.labs[d.key]} ${d.unit}</td><td class="small">ref ${d.normal}</td></tr>`)
-                .join("")}</tbody></table>`
-            : `<div class="small">No laboratory values recorded.</div>`
-        }
+        <h3>Diagnostic tests</h3>
+        <div class="small">Laboratory values are no longer collected during the initial assessment. Select and request tests in the Diagnostic Tests module; encode actual results in Follow-up Checkups.</div>
       </div>
     </div>
 
@@ -751,7 +745,7 @@ function initResultPage() {
 
   // back-to-input button if present
   const backBtn = $("#back-to-input");
-  if (backBtn) backBtn.addEventListener("click", () => { window.location.href = "index.html?v=51"; });
+  if (backBtn) backBtn.addEventListener("click", () => { window.location.href = pageUrl("index.html"); });
 }
 
 // Auto-init when loaded on result page

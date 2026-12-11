@@ -8,7 +8,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
 /* Bump when page markup changes. Versioned page links avoid stale cached HTML. */
-const PAGE_VERSION = "51";
+const PAGE_VERSION = "52";
 const pageUrl = (file) => `${file}?v=${PAGE_VERSION}`;
 
 // Makes user-typed text safe to put inside HTML (prevents "<script>" tricks)
@@ -71,6 +71,9 @@ const ICON_PATHS = {
   users:
     '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  "clipboard-check":
+    '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
 };
 
 function icon(name, size = 16, extraClass = "") {
@@ -208,9 +211,12 @@ function renderHeader(activePage) {
         <div><strong>MediGuide<span class="xai">-XAI</span></strong><span>Smarter Insights. Better Decision.</span></div>
       </div>
       <nav class="sidebar-nav">
+        <p class="sidebar-section">Clinical Management</p>
         <a href="${pageUrl("dashboard.html")}" class="sidebar-link ${activePage === "dashboard" ? "active" : ""}">${icon("gauge", 16)} Dashboard</a>
         <a href="${pageUrl("index.html")}" class="sidebar-link ${activePage === "assessment" ? "active" : ""}">${icon("clipboard-list", 16)} Assessment</a>
-        <a href="${pageUrl("result.html")}" class="sidebar-link ${activePage === "result" ? "active" : ""}">${icon("activity", 16)} Result</a>
+        <a href="${pageUrl("diagnostics.html")}" class="sidebar-link ${activePage === "diagnostics" ? "active" : ""}">${icon("flask", 16)} Diagnostic Tests</a>
+        <a href="${pageUrl("followup.html")}" class="sidebar-link ${activePage === "followup" ? "active" : ""}">${icon("activity", 16)} Follow-up Checkups</a>
+        <a href="${pageUrl("result.html")}" class="sidebar-link ${activePage === "result" ? "active" : ""}">${icon("heart-pulse", 16)} Results</a>
         <a href="${pageUrl("records.html")}" class="sidebar-link ${activePage === "records" ? "active" : ""}">${icon("folder-open", 16)} Records</a>
       <div class="sidebar-divider"></div>
       <p class="sidebar-section">System Management</p>

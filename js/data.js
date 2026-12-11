@@ -25,11 +25,45 @@ const noHistory = {
   onAntihypertensives: false,
 };
 
+/* ---------- date of birth / age helpers (age is always computed) ---------- */
+function parseDob(value) {
+  if (!value) return null;
+  const d = new Date(`${value}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function ageFromDob(dateOfBirth, asOf = new Date()) {
+  const dob = parseDob(dateOfBirth);
+  if (!dob) return null;
+  let age = asOf.getFullYear() - dob.getFullYear();
+  const monthDiff = asOf.getMonth() - dob.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && asOf.getDate() < dob.getDate())) age--;
+  return age >= 0 ? age : null;
+}
+
+// Demo helper: a plausible birth date that produces the requested age today.
+function dobForAge(age) {
+  const today = new Date();
+  const year = today.getFullYear() - Math.max(0, Number(age) || 0);
+  return `${year}-01-15`;
+}
+
+function todayIsoDate() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function isFutureDate(value) {
+  if (!value) return false;
+  return value > todayIsoDate();
+}
+
 // An empty patient form with healthy default values
 function blankPatient(encounterAt) {
   return {
     patientId: "",
     fullName: "",
+    dateOfBirth: dobForAge(45),
     age: 45,
     sex: "Female",
     encounterAt: encounterAt,
@@ -55,6 +89,7 @@ const DEMO_PATIENTS = [
     input: {
       patientId: "OSM-2026-00147",
       fullName: "Reynaldo M. Santos",
+      dateOfBirth: dobForAge(58),
       age: 58,
       sex: "Male",
       encounterAt: "2026-09-12T08:42",
@@ -97,6 +132,7 @@ const DEMO_PATIENTS = [
     input: {
       patientId: "OSM-2026-00212",
       fullName: "Maria Lourdes G. Villanueva",
+      dateOfBirth: dobForAge(62),
       age: 62,
       sex: "Female",
       encounterAt: "2026-09-12T09:15",
@@ -132,6 +168,7 @@ const DEMO_PATIENTS = [
     input: {
       patientId: "OSM-2026-00305",
       fullName: "Joel A. Dimaculangan",
+      dateOfBirth: dobForAge(41),
       age: 41,
       sex: "Male",
       encounterAt: "2026-09-12T10:02",
@@ -159,6 +196,7 @@ const DEMO_PATIENTS = [
     input: {
       patientId: "OSM-2026-00418",
       fullName: "Angelica R. Bautista",
+      dateOfBirth: dobForAge(29),
       age: 29,
       sex: "Female",
       encounterAt: "2026-09-12T10:30",
@@ -187,6 +225,7 @@ const EXTRA_PATIENTS = [
       ...blankPatient("2026-09-11T15:20"),
       patientId: "OSM-2026-00133",
       fullName: "Teresita L. Ocampo",
+      dateOfBirth: dobForAge(71),
       age: 71,
       sex: "Female",
       systolic: 184,
@@ -208,6 +247,7 @@ const EXTRA_PATIENTS = [
       ...blankPatient("2026-09-11T11:05"),
       patientId: "OSM-2026-00276",
       fullName: "Christian P. Magbanua",
+      dateOfBirth: dobForAge(36),
       age: 36,
       sex: "Male",
       systolic: 136,
@@ -224,6 +264,7 @@ const EXTRA_PATIENTS = [
       ...blankPatient("2026-09-10T16:40"),
       patientId: "OSM-2026-00389",
       fullName: "Rosalinda F. Espiritu",
+      dateOfBirth: dobForAge(54),
       age: 54,
       sex: "Female",
       systolic: 147,
