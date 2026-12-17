@@ -74,7 +74,6 @@ const SYMPTOM_DEFS = [
   },
   { key: "dizziness", label: "Dizziness", weight: 0.15 },
   { key: "nausea", label: "Nausea / vomiting", weight: 0.15 },
-  { key: "epistaxis", label: "Epistaxis (nosebleed)", weight: 0.2 },
   { key: "palpitations", label: "Palpitations", weight: 0.15 },
 ];
 
@@ -513,8 +512,6 @@ function assess(input) {
   const { sections, critical } = buildNarrative(input, cls, risk, confidence, contributions, organDamage, missingLabs);
 
   const redFlags = [...organDamage];
-  if (input.symptoms.epistaxis && (cls === "urgency" || cls === "emergency"))
-    redFlags.push("Epistaxis in the setting of crisis-range blood pressure");
 
   return {
     classification: cls,

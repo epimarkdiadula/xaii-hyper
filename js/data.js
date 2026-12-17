@@ -10,7 +10,6 @@ const noSymptoms = {
   blurredVision: false,
   dizziness: false,
   nausea: false,
-  epistaxis: false,
   palpitations: false,
 };
 
@@ -233,7 +232,7 @@ const EXTRA_PATIENTS = [
       heartRate: 92,
       respiratoryRate: 18,
       spo2: 97,
-      symptoms: { ...noSymptoms, severeHeadache: true, epistaxis: true },
+      symptoms: { ...noSymptoms, severeHeadache: true },
       history: { ...noHistory, priorHypertension: true, ckd: true, familyHistory: true, onAntihypertensives: true },
       labs: { creatinine: 1.3, glucose: 104, cholesterol: 221, egfr: 58, potassium: 4.6 },
     },
