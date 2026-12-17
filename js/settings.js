@@ -2,15 +2,18 @@ initPage("settings");
 
 // Populate profile fields from the secure session endpoint
 (async function () {
+  let user = null;
   try {
     const res = await fetch("api/auth_session.php", { credentials: "same-origin" });
     const data = await res.json();
-    if (data && data.ok && data.user) {
-      $("#set-name").value = data.user.full_name || data.user.name || "";
-      $("#set-email").value = data.user.email || "";
-      $("#set-role").value = data.user.role || "";
-    }
+    if (data && data.ok && data.user) user = data.user;
   } catch (e) { /* ignore */ }
+  if (!user && typeof authGetSession === "function") user = authGetSession();
+  if (user) {
+    $("#set-name").value = user.full_name || user.name || "";
+    $("#set-email").value = user.email || "";
+    $("#set-role").value = user.role || "";
+  }
 })();
 
 // Show whether the local AI explanation service (Ollama) is reachable

@@ -9,6 +9,7 @@ async function ensureAuth() {
       if (data && data.ok && data.user) user = data.user;
     } catch (e) { /* ignore */ }
   }
+  if (!user && typeof authGetSession === "function") user = authGetSession();
   if (!user) {
     window.location.replace("login.html");
     return false;

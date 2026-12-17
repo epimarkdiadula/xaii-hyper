@@ -67,22 +67,30 @@ function fmtEncounter(value) {
 }
 
 async function apiGet(url) {
-  const res = await fetch(url, { credentials: "same-origin" });
-  let data = {};
-  try { data = await res.json(); } catch (e) { /* ignore */ }
-  return data;
+  try {
+    const res = await fetch(url, { credentials: "same-origin" });
+    let data = {};
+    try { data = await res.json(); } catch (e) { /* ignore non-JSON */ }
+    return data;
+  } catch (e) {
+    return {};
+  }
 }
 
 async function apiPost(url, body) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "same-origin",
-    body: JSON.stringify(body),
-  });
-  let data = {};
-  try { data = await res.json(); } catch (e) { /* ignore */ }
-  return data;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(body),
+    });
+    let data = {};
+    try { data = await res.json(); } catch (e) { /* ignore non-JSON */ }
+    return data;
+  } catch (e) {
+    return {};
+  }
 }
 
 function showAlert(message, type = "error") {
@@ -1095,7 +1103,13 @@ async function boot() {
     return;
   }
 
-  const session = await apiGet("api/auth_session.php");
+  let session = await apiGet("api/auth_session.php");
+  if (!session || !session.user) {
+    // Static deployments (for example Vercel) cannot execute the PHP
+    // session endpoint. Fall back to the browser's prototype session.
+    const localUser = typeof authGetSession === "function" ? authGetSession() : null;
+    session = localUser ? { user: localUser } : null;
+  }
   if (!session || !session.user) {
     window.location.replace("login.html");
     return;

@@ -8,14 +8,61 @@ const AUTH_USERS_KEY = "MediGuide-XAI-users-v1";
 const AUTH_SESSION_KEY = "MediGuide-XAI-session-v1";
 const AUTH_2FA_KEY = "MediGuide-XAI-2fa-v1";
 
+// Fixed administrator account for the static/Vercel demo build.
+// Visitors sign in with these credentials; no registration is required.
+const AUTH_DEFAULT_ADMIN = Object.freeze({
+  id: "USR-ADMIN-001",
+  name: "System Administrator",
+  employeeId: "ADM-001",
+  email: "admin@example.com",
+  role: "Administrator",
+  password: "password123",
+});
+
+// Account creation is only available on a local development host.
+const AUTH_REGISTRATION_ENABLED =
+  location.hostname === "localhost" ||
+  location.hostname === "127.0.0.1" ||
+  location.protocol === "file:";
+
+function authDefaultAdminUser() {
+  return {
+    id: AUTH_DEFAULT_ADMIN.id,
+    name: AUTH_DEFAULT_ADMIN.name,
+    employeeId: AUTH_DEFAULT_ADMIN.employeeId,
+    email: AUTH_DEFAULT_ADMIN.email,
+    role: AUTH_DEFAULT_ADMIN.role,
+    passwordHash: authHashDemo(AUTH_DEFAULT_ADMIN.password),
+    createdAt: "2026-01-01T00:00:00.000Z",
+    builtIn: true,
+  };
+}
+
+function authIsDefaultAdmin(identifier, password) {
+  const id = authNormalize(identifier);
+  return (
+    (id === authNormalize(AUTH_DEFAULT_ADMIN.email) ||
+      id === authNormalize(AUTH_DEFAULT_ADMIN.employeeId)) &&
+    password === AUTH_DEFAULT_ADMIN.password
+  );
+}
+
 function authLoadUsers() {
+  let users = [];
   try {
     const raw = localStorage.getItem(AUTH_USERS_KEY);
-    const users = raw ? JSON.parse(raw) : [];
-    return Array.isArray(users) ? users : [];
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) users = parsed;
   } catch (e) {
-    return [];
+    users = [];
   }
+  const admin = authDefaultAdminUser();
+  const hasAdmin = users.some(
+    (u) =>
+      authNormalize(u.email) === authNormalize(admin.email) ||
+      authNormalize(u.employeeId) === authNormalize(admin.employeeId)
+  );
+  return hasAdmin ? users : [admin, ...users];
 }
 
 function authSaveUsers(users) {
@@ -102,6 +149,12 @@ function authHashDemo(password) {
 }
 
 async function authCreateUser({ name, employeeId, email, role, password }) {
+  if (!AUTH_REGISTRATION_ENABLED) {
+    return {
+      ok: false,
+      message: "Account creation is disabled. Please sign in with the provided administrator account.",
+    };
+  }
   role = role || "Administrator";
   if (isHttp()) {
     try {
@@ -155,7 +208,12 @@ async function authLogin(identifier, password, role = "Administrator") {
         sessionStorage.setItem(AUTH_2FA_KEY, JSON.stringify({ userId: "backend", code: "123456", expiresAt: Date.now() + 3 * 60 * 1000 }));
         return { ok: true, user: { id: "backend", name: identifier, role } };
       }
-      return { ok: false, message: (data && data.message) || "Invalid account, role, or password." };
+      // On a static host (for example Vercel) the PHP endpoint may answer
+      // with a non-JSON 404. The fixed demo admin is still allowed to sign in
+      // through the local prototype fallback below.
+      if (!authIsDefaultAdmin(identifier, password)) {
+        return { ok: false, message: (data && data.message) || "Invalid account, role, or password." };
+      }
     } catch (e) { /* fall through to local */ }
   }
   const users = authLoadUsers();
@@ -198,7 +256,8 @@ async function authVerify2FA(code) {
         sessionStorage.removeItem(AUTH_2FA_KEY);
         return { ok: true, user: data.user };
       }
-      return { ok: false, message: (data && data.message) || "Invalid or expired verification code." };
+      // Fall through to the local prototype verification when the PHP
+      // endpoint is unavailable (static/Vercel deployment).
     } catch (e) { /* fall through to local */ }
   }
   try {

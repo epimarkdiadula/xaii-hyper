@@ -35,26 +35,39 @@ function todayIso() {
 }
 
 async function apiGet(url) {
-  const res = await fetch(url, { credentials: "same-origin" });
-  let data = {};
-  try { data = await res.json(); } catch (e) { /* ignore */ }
-  return data;
+  try {
+    const res = await fetch(url, { credentials: "same-origin" });
+    let data = {};
+    try { data = await res.json(); } catch (e) { /* ignore non-JSON */ }
+    return data;
+  } catch (e) {
+    return {};
+  }
 }
 
 async function apiPost(url, body) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "same-origin",
-    body: JSON.stringify(body),
-  });
-  let data = {};
-  try { data = await res.json(); } catch (e) { /* ignore */ }
-  return data;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(body),
+    });
+    let data = {};
+    try { data = await res.json(); } catch (e) { /* ignore non-JSON */ }
+    return data;
+  } catch (e) {
+    return {};
+  }
 }
 
 function sessionUser() {
-  return apiGet("api/auth_session.php").then((d) => (d && d.user) || null);
+  return apiGet("api/auth_session.php").then((d) => {
+    if (d && d.user) return d.user;
+    // Static deployments (for example Vercel) cannot execute the PHP
+    // session endpoint. Fall back to the browser's prototype session.
+    return typeof authGetSession === "function" ? authGetSession() : null;
+  });
 }
 
 function showAlert(message, type = "error") {

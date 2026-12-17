@@ -301,9 +301,6 @@ async function loadCurrentUserProfile() {
       const data = await res.json();
       if (data && data.ok && data.user) {
         user = data.user;
-      } else {
-        window.location.replace("login.html");
-        return;
       }
     } catch (e) {
       /* fall through to local session */
