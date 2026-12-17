@@ -214,8 +214,10 @@ function patientCardHtml(ref) {
   const age = computedAge(ref);
   const symptoms = (typeof SYMPTOM_DEFS !== "undefined" ? SYMPTOM_DEFS : [])
     .filter((d) => input.symptoms && input.symptoms[d.key]).map((d) => d.label);
-  const history = (typeof HISTORY_DEFS !== "undefined" ? HISTORY_DEFS : [])
-    .filter((d) => input.history && input.history[d.key]).map((d) => d.label);
+  const history = typeof historySummaryLines === "function"
+    ? historySummaryLines(input)
+    : (typeof HISTORY_DEFS !== "undefined" ? HISTORY_DEFS : [])
+        .filter((d) => input.history && input.history[d.key]).map((d) => d.label);
   const bp = `${input.initialSystolic ?? input.systolic ?? "—"}/${input.initialDiastolic ?? input.diastolic ?? "—"}`;
   const risk = typeof ai.riskScore === "number" ? `${Math.round(ai.riskScore * 100)}%` : "—";
 

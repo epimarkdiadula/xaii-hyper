@@ -68,6 +68,48 @@ function checkGridHtml(defs, group) {
     .join("")}</div>`;
 }
 
+function historyCheckItemHtml(d) {
+  return `
+    <label class="check-item">
+      <input type="checkbox" data-group="history" data-key="${d.key}" />
+      <span class="check-label">${esc(d.label)}</span>
+    </label>`;
+}
+
+function historyDetailHtml(parentKey, def) {
+  const fields = def.fields
+    .map((f) =>
+      fieldHtml(
+        esc(f.label),
+        `<input class="input" type="text" maxlength="${f.maxLength || 160}" data-history-detail="${esc(parentKey)}" data-detail-key="${esc(f.key)}" placeholder="${esc(f.placeholder || "")}" autocomplete="off" />`,
+        "optional",
+      ),
+    )
+    .join("");
+  return `
+    <div class="history-detail" data-history-detail-group="${esc(parentKey)}" hidden>
+      <p class="history-detail-title">${esc(def.title)} <span class="muted">— optional details</span></p>
+      <div class="history-detail-grid">${fields}</div>
+    </div>`;
+}
+
+function historyGroupsHtml() {
+  return `<div class="history-groups">${HISTORY_GROUPS.map((group) => {
+    const defs = HISTORY_DEFS.filter((d) => d.category === group.key);
+    const items = defs.map(historyCheckItemHtml).join("");
+    const details = defs
+      .filter((d) => HISTORY_DETAIL_DEFS[d.key])
+      .map((d) => historyDetailHtml(d.key, HISTORY_DETAIL_DEFS[d.key]))
+      .join("");
+    return `
+      <div class="history-group">
+        <p class="history-group-label">${esc(group.label)}</p>
+        <div class="check-grid">${items}</div>
+        ${details}
+      </div>`;
+  }).join("")}</div>`;
+}
+
 function buildForm() {
   const demographics = `
     <div class="grid-2">
@@ -104,7 +146,7 @@ function buildForm() {
       ${sectionHtml("clipboard-list", "Patient demographics", "Encounter identification · age is computed from date of birth", demographics)}
       ${sectionHtml("heart-pulse", "Vital signs", "Live threshold flags per ACC/AHA", vitals)}
       ${sectionHtml("stethoscope", "Clinical symptoms", "Presenting complaints", checkGridHtml(SYMPTOM_DEFS, "symptoms"))}
-      ${sectionHtml("history", "Medical history &amp; risk factors", "Comorbidities and lifestyle", checkGridHtml(HISTORY_DEFS, "history"))}
+      ${sectionHtml("history", "Medical history &amp; risk factors", "Comorbidities and lifestyle", historyGroupsHtml())}
     </div>`;
 }
 
@@ -123,6 +165,8 @@ function syncFormFromInput() {
   const i = state.input;
   if (!i.labs) i.labs = { creatinine: null, glucose: null, cholesterol: null, egfr: null, potassium: null, sodium: null, acr: null };
   if (!i.dateOfBirth && i.age != null) i.dateOfBirth = dobForAge(i.age);
+  i.history = normalizeHistory(i.history);
+  i.historyDetails = normalizeHistoryDetails(i.historyDetails);
   $$("[data-field]").forEach((el) => (el.value = i[el.dataset.field] ?? ""));
   $$("[data-vital]").forEach((el) => (el.value = i[el.dataset.vital]));
   if (i.initialSystolic == null) i.initialSystolic = i.systolic;
@@ -130,6 +174,11 @@ function syncFormFromInput() {
   if (i.systolic == null) i.systolic = i.initialSystolic;
   if (i.diastolic == null) i.diastolic = i.initialDiastolic;
   $$("input[type=checkbox]").forEach((el) => (el.checked = !!i[el.dataset.group][el.dataset.key]));
+  $$("[data-history-detail]").forEach((el) => {
+    const parent = el.dataset.historyDetail;
+    const key = el.dataset.detailKey;
+    el.value = (i.historyDetails[parent] && i.historyDetails[parent][key]) || "";
+  });
   setComputedAgeDisplay();
   refreshFormDecorations();
 }
@@ -148,6 +197,9 @@ function refreshFormDecorations() {
 
   $$(".check-item").forEach((label) => {
     label.classList.toggle("is-checked", $("input", label).checked);
+  });
+  $$("[data-history-detail-group]").forEach((panel) => {
+    panel.hidden = !i.history[panel.dataset.historyDetailGroup];
   });
 }
 
@@ -175,8 +227,20 @@ function onFormInput(e) {
     // keep the primary BP used for classification in sync with repeat/initial values
     i.systolic = i.systolic || i.initialSystolic || 0;
     i.diastolic = i.diastolic || i.initialDiastolic || 0;
+  } else if (el.dataset.historyDetail) {
+    const parent = el.dataset.historyDetail;
+    const key = el.dataset.detailKey;
+    if (!i.historyDetails) i.historyDetails = normalizeHistoryDetails();
+    if (!i.historyDetails[parent]) i.historyDetails[parent] = {};
+    i.historyDetails[parent][key] = el.value;
   } else if (el.type === "checkbox") {
-    i[el.dataset.group][el.dataset.key] = el.checked;
+    const group = el.dataset.group;
+    const key = el.dataset.key;
+    i[group][key] = el.checked;
+    if (group === "history" && !el.checked && i.historyDetails && i.historyDetails[key]) {
+      for (const field of Object.keys(i.historyDetails[key])) i.historyDetails[key][field] = "";
+      $$(`[data-history-detail="${key}"]`).forEach((input) => (input.value = ""));
+    }
   } else {
     return;
   }

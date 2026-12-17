@@ -77,16 +77,73 @@ const SYMPTOM_DEFS = [
   { key: "palpitations", label: "Palpitations", weight: 0.15 },
 ];
 
-const HISTORY_DEFS = [
-  { key: "priorHypertension", label: "Prior hypertension diagnosis", weight: 0.35 },
-  { key: "diabetes", label: "Type 2 diabetes mellitus", weight: 0.3 },
-  { key: "ckd", label: "Chronic kidney disease", weight: 0.35 },
-  { key: "smoking", label: "Current smoker", weight: 0.2 },
-  { key: "highSodium", label: "High sodium intake", weight: 0.1 },
-  { key: "sedentary", label: "Sedentary lifestyle", weight: 0.1 },
-  { key: "familyHistory", label: "Family history of stroke / HTN", weight: 0.15 },
-  { key: "onAntihypertensives", label: "Current antihypertensive medication", weight: -0.15 },
+const HISTORY_GROUPS = [
+  { key: "conditions", label: "A. Medical Conditions" },
+  { key: "lifestyle", label: "B. Lifestyle & Risk Factors" },
+  { key: "medication", label: "C. Medication History" },
 ];
+
+const HISTORY_DEFS = [
+  // A. Medical Conditions
+  { key: "priorHypertension", label: "Prior Hypertension Diagnosis", weight: 0.35, category: "conditions" },
+  { key: "diabetes", label: "Type 2 Diabetes Mellitus", weight: 0.3, category: "conditions" },
+  { key: "ckd", label: "Chronic Kidney Disease (CKD)", weight: 0.35, category: "conditions" },
+  { key: "previousStroke", label: "Previous Stroke / Transient Ischemic Attack (TIA)", weight: 0.35, category: "conditions" },
+  { key: "heartDisease", label: "History of Heart Disease", weight: 0.3, category: "conditions" },
+  { key: "heartFailure", label: "History of Heart Failure", weight: 0.35, category: "conditions" },
+  { key: "highCholesterol", label: "High Cholesterol / Dyslipidemia", weight: 0.15, category: "conditions" },
+  // B. Lifestyle & Risk Factors
+  { key: "smoking", label: "Current Smoker", weight: 0.2, category: "lifestyle" },
+  { key: "highSodium", label: "High Sodium Intake", weight: 0.1, category: "lifestyle" },
+  { key: "sedentary", label: "Sedentary Lifestyle", weight: 0.1, category: "lifestyle" },
+  { key: "obesity", label: "Obesity / Overweight", weight: 0.15, category: "lifestyle" },
+  { key: "alcohol", label: "Alcohol Consumption", weight: 0.12, category: "lifestyle" },
+  { key: "familyHistory", label: "Family History of Stroke / Hypertension", weight: 0.15, category: "lifestyle" },
+  // C. Medication History
+  { key: "onAntihypertensives", label: "Currently Taking Antihypertensive Medication", weight: -0.15, category: "medication" },
+  { key: "medicationNonAdherence", label: "Medication Non-Adherence (Not Taking Prescribed Medication Regularly)", weight: 0.15, category: "medication" },
+  { key: "bpIncreasingMeds", label: "Use of Medications That May Increase Blood Pressure", weight: 0.15, category: "medication" },
+];
+
+// Optional detail fields revealed only when the parent history item is selected.
+const HISTORY_DETAIL_DEFS = {
+  onAntihypertensives: {
+    title: "Currently Taking Antihypertensive Medication",
+    fields: [
+      { key: "medicationName", label: "Medication Name", placeholder: "e.g. Amlodipine", maxLength: 120 },
+      { key: "dosage", label: "Dosage", placeholder: "e.g. 5 mg", maxLength: 80 },
+      { key: "frequency", label: "Frequency", placeholder: "e.g. Once daily", maxLength: 80 },
+      { key: "adherence", label: "Medication Adherence", placeholder: "e.g. Takes regularly, occasionally misses doses", maxLength: 160 },
+    ],
+  },
+  familyHistory: {
+    title: "Family History of Stroke / Hypertension",
+    fields: [
+      { key: "familyMember", label: "Family Member Affected", placeholder: "e.g. Mother", maxLength: 100 },
+      { key: "conditionType", label: "Type of Condition", placeholder: "e.g. Stroke / Hypertension", maxLength: 120 },
+    ],
+  },
+  smoking: {
+    title: "Current Smoker",
+    fields: [
+      { key: "smokingFrequency", label: "Smoking Frequency", placeholder: "e.g. 10 cigarettes daily", maxLength: 100 },
+      { key: "yearsSmoking", label: "Years of Smoking", placeholder: "e.g. 12", maxLength: 40 },
+    ],
+  },
+  alcohol: {
+    title: "Alcohol Consumption",
+    fields: [
+      { key: "alcoholFrequency", label: "Frequency of Consumption", placeholder: "e.g. 3 drinks per week", maxLength: 100 },
+    ],
+  },
+  previousStroke: {
+    title: "Previous Stroke / TIA",
+    fields: [
+      { key: "strokeDate", label: "Date or Approximate Year", placeholder: "e.g. 2019 or March 2021", maxLength: 80 },
+      { key: "strokeNotes", label: "Additional Clinical Notes", placeholder: "e.g. Left-sided weakness, recovered", maxLength: 300 },
+    ],
+  },
+};
 
 const LAB_DEFS = [
   { key: "creatinine", label: "Serum creatinine", unit: "mg/dL", normal: "0.6–1.2", min: 0.2, max: 15, step: 0.1 },
@@ -381,6 +438,24 @@ function buildRecommendations(cls, input) {
     medication.push(
       "Patient is already on antihypertensives — assess adherence, dose timing and possible resistant hypertension before adding agents.",
     );
+  if (h.medicationNonAdherence)
+    medication.push(
+      "Reported medication non-adherence — explore barriers, simplify the dosing schedule, and use adherence counselling before intensifying therapy.",
+    );
+  if (h.bpIncreasingMeds)
+    medication.push(
+      "Review over-the-counter and prescribed agents that may raise blood pressure (e.g. NSAIDs, decongestants, corticosteroids, some oral contraceptives) and consider alternatives.",
+    );
+  if (h.previousStroke)
+    referral.push(
+      "Documented previous stroke / TIA — coordinate secondary stroke prevention and avoid abrupt excessive BP reductions.",
+    );
+  if (h.heartDisease || h.heartFailure)
+    medication.push(
+      "Documented cardiovascular history — individualise antihypertensive selection with attention to cardiac function and fluid status.",
+    );
+  if (h.highCholesterol)
+    lifestyle.push("Reported dyslipidaemia — review lipid-lowering therapy with the attending physician as part of cardiovascular risk reduction.");
 
   lifestyle.push(
     "DASH-style eating pattern: fruits, vegetables, whole grains and low-fat dairy; limit processed foods.",
@@ -391,6 +466,8 @@ function buildRecommendations(cls, input) {
   if (h.smoking) lifestyle.push("Smoking cessation counselling with referral to the OSMun smoking-cessation clinic.");
   if (h.highSodium) lifestyle.push("Reported high sodium intake — refer to dietitian for individualised meal planning.");
   if (h.sedentary) lifestyle.push("Sedentary lifestyle — prescribe graded activity plan; start with 10-minute walks after meals.");
+  if (h.obesity) lifestyle.push("Obesity / overweight — set a gradual weight-reduction goal alongside dietary and activity counselling.");
+  if (h.alcohol) lifestyle.push("Reported alcohol consumption — provide counselling on reducing or avoiding alcohol intake.");
   if (!h.ckd && !(l.egfr != null && l.egfr < 60))
     lifestyle.push("Encourage potassium-rich foods (saba, kamote, malunggay) — 3.5–5 g/day unless kidney disease is present.");
 

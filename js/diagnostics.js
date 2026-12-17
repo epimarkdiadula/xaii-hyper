@@ -201,9 +201,11 @@ function assessmentSummaryHtml(a) {
   const symptoms = (typeof SYMPTOM_DEFS !== "undefined" ? SYMPTOM_DEFS : [])
     .filter((d) => input.symptoms && input.symptoms[d.key])
     .map((d) => d.label);
-  const history = (typeof HISTORY_DEFS !== "undefined" ? HISTORY_DEFS : [])
-    .filter((d) => input.history && input.history[d.key])
-    .map((d) => d.label);
+  const history = typeof historySummaryLines === "function"
+    ? historySummaryLines(input)
+    : (typeof HISTORY_DEFS !== "undefined" ? HISTORY_DEFS : [])
+        .filter((d) => input.history && input.history[d.key])
+        .map((d) => d.label);
   const bp = `${input.initialSystolic ?? input.systolic ?? "—"}/${input.initialDiastolic ?? input.diastolic ?? "—"}`;
   return `
     <div class="assessment-summary">
@@ -606,8 +608,10 @@ function referralHtml(ref) {
   const hr = input.heartRate ?? "—";
   const symptoms = (typeof SYMPTOM_DEFS !== "undefined" ? SYMPTOM_DEFS : [])
     .filter((d) => input.symptoms && input.symptoms[d.key]).map((d) => d.label);
-  const history = (typeof HISTORY_DEFS !== "undefined" ? HISTORY_DEFS : [])
-    .filter((d) => input.history && input.history[d.key]).map((d) => d.label);
+  const history = typeof historySummaryLines === "function"
+    ? historySummaryLines(input)
+    : (typeof HISTORY_DEFS !== "undefined" ? HISTORY_DEFS : [])
+        .filter((d) => input.history && input.history[d.key]).map((d) => d.label);
   const meta = classMeta(a.classification);
   const risk = typeof a.riskScore === "number" ? `${Math.round(a.riskScore * 100)}%` : "—";
   const requests = ref.requests || [];

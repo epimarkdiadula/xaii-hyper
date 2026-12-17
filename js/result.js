@@ -354,6 +354,7 @@ function buildAIPayload(focus = "result") {
       };
     }),
     red_flags: a.redFlags.slice(0, 6),
+    history_factors: typeof historySummaryLines === "function" ? historySummaryLines(i) : [],
   };
 
   if (focus === "plan") {
@@ -579,7 +580,9 @@ function reportBodyHtml() {
   const generatedAt = new Date().toLocaleString("en-PH");
 
   const symptoms = SYMPTOM_DEFS.filter((d) => i.symptoms[d.key]).map((d) => d.label);
-  const history = HISTORY_DEFS.filter((d) => i.history[d.key]).map((d) => d.label);
+  const history = typeof historySummaryLines === "function"
+    ? historySummaryLines(i)
+    : HISTORY_DEFS.filter((d) => i.history && i.history[d.key]).map((d) => d.label);
   const list = (arr) => arr.map((r) => `<li>${esc(r)}</li>`).join("");
 
   return `

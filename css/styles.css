@@ -527,6 +527,42 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 .check-item.is-checked.is-critical .chip-crisis { display: inline-block; }
 
+/* grouped medical history / risk factors checklist */
+.history-groups { display: flex; flex-direction: column; gap: 0.875rem; }
+.history-group + .history-group {
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--border);
+}
+.history-group-label {
+  margin: 0 0 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.history-detail {
+  margin-top: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px dashed color-mix(in oklab, var(--primary) 30%, var(--border));
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--accent) 25%, transparent);
+}
+.history-detail[hidden] { display: none; }
+.history-detail-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.history-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.625rem 0.75rem;
+}
+@media (min-width: 640px) { .history-detail-grid { grid-template-columns: 1fr 1fr; } }
+.history-detail .field-label { font-size: 0.6875rem; }
+
 /* laboratory values: a native <details> element, so it needs no JavaScript */
 .labs-summary {
   display: flex;

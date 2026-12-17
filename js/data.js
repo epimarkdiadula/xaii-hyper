@@ -17,12 +17,75 @@ const noHistory = {
   priorHypertension: false,
   diabetes: false,
   ckd: false,
+  previousStroke: false,
+  heartDisease: false,
+  heartFailure: false,
+  highCholesterol: false,
   smoking: false,
   highSodium: false,
   sedentary: false,
+  obesity: false,
+  alcohol: false,
   familyHistory: false,
   onAntihypertensives: false,
+  medicationNonAdherence: false,
+  bpIncreasingMeds: false,
 };
+
+const noHistoryDetails = {
+  onAntihypertensives: { medicationName: "", dosage: "", frequency: "", adherence: "" },
+  familyHistory: { familyMember: "", conditionType: "" },
+  smoking: { smokingFrequency: "", yearsSmoking: "" },
+  alcohol: { alcoholFrequency: "" },
+  previousStroke: { strokeDate: "", strokeNotes: "" },
+};
+
+// Keep legacy records readable: fill any missing history keys with false.
+function normalizeHistory(value) {
+  const out = { ...noHistory };
+  if (value && typeof value === "object") {
+    for (const key of Object.keys(noHistory)) out[key] = !!value[key];
+  }
+  return out;
+}
+
+// Fill missing conditional-detail fields with empty strings (old records have none).
+function normalizeHistoryDetails(value) {
+  const out = {};
+  for (const parent of Object.keys(noHistoryDetails)) {
+    out[parent] = { ...noHistoryDetails[parent] };
+    const src = value && typeof value === "object" && value[parent] && typeof value[parent] === "object" ? value[parent] : null;
+    if (src) {
+      for (const key of Object.keys(out[parent])) {
+        out[parent][key] = src[key] == null ? "" : String(src[key]);
+      }
+    }
+  }
+  return out;
+}
+
+function ensureHistoryShape(input) {
+  if (!input || typeof input !== "object") return input;
+  input.history = normalizeHistory(input.history);
+  input.historyDetails = normalizeHistoryDetails(input.historyDetails);
+  return input;
+}
+
+// Human-readable selected history/risk factors, including any optional details.
+function historySummaryLines(input) {
+  const history = normalizeHistory(input && input.history);
+  const details = normalizeHistoryDetails(input && input.historyDetails);
+  return HISTORY_DEFS.filter((d) => history[d.key]).map((d) => {
+    const def = HISTORY_DETAIL_DEFS[d.key];
+    if (!def) return d.label;
+    const parts = [];
+    for (const field of def.fields) {
+      const value = (details[d.key] && details[d.key][field.key]) || "";
+      if (value) parts.push(`${field.label}: ${value}`);
+    }
+    return parts.length ? `${d.label} (${parts.join("; ")})` : d.label;
+  });
+}
 
 /* ---------- date of birth / age helpers (age is always computed) ---------- */
 function parseDob(value) {
@@ -76,6 +139,7 @@ function blankPatient(encounterAt) {
     temperature: 36.6,
     symptoms: { ...noSymptoms },
     history: { ...noHistory },
+    historyDetails: normalizeHistoryDetails(),
     labs: { creatinine: null, glucose: null, cholesterol: null, egfr: null, potassium: null, sodium: null, acr: null },
   };
 }
@@ -114,6 +178,11 @@ const DEMO_PATIENTS = [
         highSodium: true,
         familyHistory: true,
       },
+      historyDetails: {
+        ...normalizeHistoryDetails(),
+        smoking: { smokingFrequency: "15 cigarettes daily", yearsSmoking: "30" },
+        familyHistory: { familyMember: "Father", conditionType: "Stroke" },
+      },
       labs: { creatinine: 1.6, glucose: 182, cholesterol: 238, egfr: 48, potassium: 4.9 },
     },
     history: [
@@ -149,6 +218,16 @@ const DEMO_PATIENTS = [
         sedentary: true,
         familyHistory: true,
         onAntihypertensives: true,
+      },
+      historyDetails: {
+        ...normalizeHistoryDetails(),
+        onAntihypertensives: {
+          medicationName: "Losartan",
+          dosage: "50 mg",
+          frequency: "Once daily",
+          adherence: "Takes regularly but occasionally misses evening doses",
+        },
+        familyHistory: { familyMember: "Mother", conditionType: "Hypertension" },
       },
       labs: { creatinine: 1.1, glucose: 168, cholesterol: 214, egfr: 66, potassium: 4.3 },
     },
@@ -233,7 +312,22 @@ const EXTRA_PATIENTS = [
       respiratoryRate: 18,
       spo2: 97,
       symptoms: { ...noSymptoms, severeHeadache: true },
-      history: { ...noHistory, priorHypertension: true, ckd: true, familyHistory: true, onAntihypertensives: true },
+      history: {
+        ...noHistory,
+        priorHypertension: true,
+        ckd: true,
+        familyHistory: true,
+        onAntihypertensives: true,
+      },
+      historyDetails: {
+        ...normalizeHistoryDetails(),
+        onAntihypertensives: {
+          medicationName: "Amlodipine",
+          dosage: "5 mg",
+          frequency: "Once daily",
+          adherence: "Takes regularly",
+        },
+      },
       labs: { creatinine: 1.3, glucose: 104, cholesterol: 221, egfr: 58, potassium: 4.6 },
     },
     history: [
@@ -254,6 +348,10 @@ const EXTRA_PATIENTS = [
       heartRate: 80,
       symptoms: { ...noSymptoms, palpitations: true },
       history: { ...noHistory, smoking: true, sedentary: true },
+      historyDetails: {
+        ...normalizeHistoryDetails(),
+        smoking: { smokingFrequency: "Half pack daily", yearsSmoking: "8" },
+      },
       labs: { creatinine: 1.0, glucose: 96, cholesterol: 208, egfr: 98, potassium: 4.1 },
     },
     history: [{ date: "2026-04-02T11:15", systolic: 132, diastolic: 84, heartRate: 78 }],

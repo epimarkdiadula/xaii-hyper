@@ -26,7 +26,11 @@ function nowLocal() {
 function loadCurrentInput() {
   try {
     const raw = sessionStorage.getItem(INPUT_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") ensureHistoryShape(parsed);
+      return parsed;
+    }
   } catch (e) {
     /* ignore corrupt storage */
   }
@@ -69,7 +73,7 @@ function persistRecords() {
 
 /* ---------- the shared state object ---------- */
 const state = {
-  input: loadCurrentInput() || structuredClone(DEMO_PATIENTS[0].input),
+  input: loadCurrentInput() || ensureHistoryShape(structuredClone(DEMO_PATIENTS[0].input)),
   role: "Physician", // "Physician" | "Triage Nurse" | "Admin"
   records: loadRecords(),
 };
@@ -77,13 +81,13 @@ const state = {
 function loadDemo(id) {
   const demo = DEMO_PATIENTS.find((d) => d.id === id);
   if (demo) {
-    state.input = structuredClone(demo.input);
+    state.input = ensureHistoryShape(structuredClone(demo.input));
     saveCurrentInput();
   }
 }
 
 function loadRecord(record) {
-  state.input = structuredClone(record.input);
+  state.input = ensureHistoryShape(structuredClone(record.input));
   saveCurrentInput();
 }
 
@@ -128,7 +132,10 @@ async function syncRecordsFromServer() {
     const res = await fetch("api/assessments.php");
     const data = await res.json();
     if (data && data.ok && Array.isArray(data.records)) {
-      state.records = data.records;
+      state.records = data.records.map((r) => {
+        if (r && r.input && typeof r.input === "object") ensureHistoryShape(r.input);
+        return r;
+      });
       try { localStorage.setItem(RECORDS_KEY, JSON.stringify(state.records.filter((r) => r.source === "user"))); } catch (e) { /* ignore */ }
       if (typeof window.refreshRecordsView === "function") window.refreshRecordsView();
       if (typeof window.refreshDashboardView === "function") window.refreshDashboardView();

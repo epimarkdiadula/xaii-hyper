@@ -8,7 +8,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
 /* Bump when page markup changes. Versioned page links avoid stale cached HTML. */
-const PAGE_VERSION = "52";
+const PAGE_VERSION = "53";
 const pageUrl = (file) => `${file}?v=${PAGE_VERSION}`;
 
 // Makes user-typed text safe to put inside HTML (prevents "<script>" tricks)

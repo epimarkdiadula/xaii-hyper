@@ -175,7 +175,8 @@ function normalizeInput(raw) {
   };
   const input = Object.assign({}, base, raw || {});
   input.symptoms = Object.assign({ ...noSymptoms }, (raw && raw.symptoms) || {});
-  input.history = Object.assign({ ...noHistory }, (raw && raw.history) || {});
+  input.history = normalizeHistory(raw && raw.history);
+  input.historyDetails = normalizeHistoryDetails(raw && raw.historyDetails);
   input.labs = Object.assign({ ...base.labs }, (raw && raw.labs) || {});
 
   ["initialSystolic", "initialDiastolic", "systolic", "diastolic", "heartRate", "respiratoryRate", "spo2", "temperature", "age"].forEach((key) => {
@@ -399,9 +400,11 @@ function initialAssessmentCard() {
   const symptoms = (typeof SYMPTOM_DEFS !== "undefined" ? SYMPTOM_DEFS : [])
     .filter((d) => input.symptoms && input.symptoms[d.key])
     .map((d) => d.label);
-  const history = (typeof HISTORY_DEFS !== "undefined" ? HISTORY_DEFS : [])
-    .filter((d) => input.history && input.history[d.key])
-    .map((d) => d.label);
+  const history = typeof historySummaryLines === "function"
+    ? historySummaryLines(input)
+    : (typeof HISTORY_DEFS !== "undefined" ? HISTORY_DEFS : [])
+        .filter((d) => input.history && input.history[d.key])
+        .map((d) => d.label);
   const initialBp = `${input.initialSystolic ?? input.systolic ?? "—"}/${input.initialDiastolic ?? input.diastolic ?? "—"}`;
   const repeatBp = input.systolic != null && input.diastolic != null ? `${input.systolic}/${input.diastolic}` : "—";
   return `
@@ -583,6 +586,7 @@ function buildAIPayload() {
     })),
     diagnostic_summary: resultLinesForAI(),
     red_flags: (computed && computed.redFlags ? computed.redFlags : []).slice(0, 6),
+    history_factors: typeof historySummaryLines === "function" ? historySummaryLines(input) : [],
   };
 }
 
@@ -869,9 +873,11 @@ function buildDocumentHtml() {
   const symptoms = (typeof SYMPTOM_DEFS !== "undefined" ? SYMPTOM_DEFS : [])
     .filter((d) => input.symptoms && input.symptoms[d.key])
     .map((d) => d.label);
-  const history = (typeof HISTORY_DEFS !== "undefined" ? HISTORY_DEFS : [])
-    .filter((d) => input.history && input.history[d.key])
-    .map((d) => d.label);
+  const history = typeof historySummaryLines === "function"
+    ? historySummaryLines(input)
+    : (typeof HISTORY_DEFS !== "undefined" ? HISTORY_DEFS : [])
+        .filter((d) => input.history && input.history[d.key])
+        .map((d) => d.label);
   const bp = `${input.systolic ?? input.initialSystolic ?? "—"}/${input.diastolic ?? input.initialDiastolic ?? "—"}`;
 
   const testRows = requests
