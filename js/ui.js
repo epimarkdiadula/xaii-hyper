@@ -338,7 +338,6 @@ function renderFooter() {
     <div class="footer-inner">
       <p>MediGuide-XAI · Explainable AI Diagnostic Support System for Hypertensive Episode Detection —
       clinical decision support only; not a substitute for physician judgement.</p>
-      <p class="mono">PLMun CITCS · BSIT Capstone 2026 · Balonzo · Diadula · Naranjo</p>
     </div>`;
 }
 
